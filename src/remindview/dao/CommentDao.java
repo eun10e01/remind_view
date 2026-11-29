@@ -21,7 +21,7 @@ import java.util.Optional;
  *
  * created_at / updated_at은 DB가 채운다 (updated_at은 UPDATE 때마다 자동 갱신).
  */
-public class JdbcCommentRepository implements CommentRepository {
+public class CommentDao implements CommentRepository {
 
     private static final String SELECT_COLUMNS =
             "SELECT comment_id, record_id, user_id, content, created_at, updated_at FROM comments ";

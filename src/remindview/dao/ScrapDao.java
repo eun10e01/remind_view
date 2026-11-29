@@ -18,7 +18,7 @@ import java.util.List;
  * ScrapRepository의 JDBC 구현. scraps 테이블에 SQL을 실행한다.
  * (user_id, record_id)가 기본키라서 같은 회원이 같은 기록을 두 번 스크랩할 수 없다.
  */
-public class JdbcScrapRepository implements ScrapRepository {
+public class ScrapDao implements ScrapRepository {
 
     /**
      * 스크랩 등록. created_at은 DB가 채운다.

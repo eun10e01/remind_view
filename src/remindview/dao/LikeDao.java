@@ -14,7 +14,7 @@ import java.sql.SQLException;
  * LikeRepository의 JDBC 구현. likes 테이블에 SQL을 실행한다.
  * (user_id, record_id)가 기본키라서 같은 회원이 같은 기록에 좋아요를 두 번 저장할 수 없다.
  */
-public class JdbcLikeRepository implements LikeRepository {
+public class LikeDao implements LikeRepository {
 
     /**
      * 좋아요 등록. created_at은 DB가 채운다.

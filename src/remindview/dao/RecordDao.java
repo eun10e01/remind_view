@@ -22,7 +22,7 @@ import java.util.Optional;
  * 기록 삭제 시 댓글/좋아요/스크랩/알림은 DB의 ON DELETE CASCADE로 함께 지워진다.
  * updated_at은 DB가 UPDATE 때마다 자동으로 갱신한다.
  */
-public class JdbcRecordRepository implements RecordRepository {
+public class RecordDao implements RecordRepository {
 
     private static final String SELECT_COLUMNS =
             "SELECT record_id, user_id, youtube_url, title, content, is_shared, created_at, updated_at "

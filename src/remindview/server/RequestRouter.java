@@ -7,6 +7,9 @@ import remindview.protocol.Command;
 import remindview.protocol.Request;
 import remindview.protocol.Response;
 import remindview.service.CommentService;
+import remindview.service.FollowNService;
+import remindview.service.FollowService;
+import remindview.service.NotificationService;
 import remindview.service.LikeService;
 import remindview.service.RecordService;
 import remindview.service.ScrapService;
@@ -29,15 +32,22 @@ public class RequestRouter {
     private final CommentService commentService;
     private final LikeService likeService;
     private final ScrapService scrapService;
+    private final FollowService followService;
+    private final FollowNService followNService;
+    private final NotificationService notificationService;
 
     public RequestRouter(UserService userService, RecordService recordService,
                          CommentService commentService, LikeService likeService,
-                         ScrapService scrapService) {
+                         ScrapService scrapService, FollowService followService,
+                         FollowNService followNService, NotificationService notificationService) {
         this.userService = userService;
         this.recordService = recordService;
         this.commentService = commentService;
         this.likeService = likeService;
         this.scrapService = scrapService;
+        this.followService = followService;
+        this.followNService = followNService;
+        this.notificationService = notificationService;
     }
 
     public Response route(Request request) {
@@ -151,6 +161,48 @@ public class RequestRouter {
                 case Command.GET_SCRAPPED_RECORDS:
                     return Response.ok(new ArrayList<>(
                             scrapService.getScrappedRecord(getLong(request, "userId"))));
+
+                // ===== 팔로우 =====
+                case Command.SEARCH_PROFILE: {
+                    User found = followService.searchProfile(request.getString("loginId"));
+                    // 비밀번호는 클라이언트에 보내지 않는다
+                    return Response.ok(new User(found.getUserId(), found.getLoginId(), null, found.getNickname()));
+                }
+
+                case Command.FOLLOW: {
+                    long followerId = getLong(request, "followerId");
+                    long followingId = getLong(request, "followingId");
+                    if (followerId == followingId) {
+                        throw new ServiceException("자기 자신은 팔로우할 수 없습니다.");
+                    }
+                    followService.follow(followerId, followingId);
+                    // 팔로우는 이미 저장됐으므로, 알림 저장이 실패해도 팔로우 결과는 성공으로 돌려준다
+                    try {
+                        followNService.createFollowNotification(0, followerId, followingId);
+                    } catch (RuntimeException e) {
+                        System.err.println("[알림 생성 실패] " + e.getMessage());
+                    }
+                    return Response.ok("팔로우했습니다.", null);
+                }
+
+                case Command.UNFOLLOW:
+                    followService.unfollow(
+                            getLong(request, "followerId"),
+                            getLong(request, "followingId"));
+                    return Response.ok("팔로우를 취소했습니다.", null);
+
+                case Command.GET_FOLLOWING:
+                    return Response.ok(new ArrayList<>(
+                            followService.searchFollowing(getLong(request, "userId"))));
+
+                case Command.GET_FOLLOWERS:
+                    return Response.ok(new ArrayList<>(
+                            followService.searchFollower(getLong(request, "userId"))));
+
+                // ===== 알림 =====
+                case Command.GET_NOTIFICATIONS:
+                    return Response.ok(new ArrayList<>(
+                            notificationService.getNotificationsByReceiver(getLong(request, "userId"))));
 
                 default:
                     return Response.fail("알 수 없는 요청입니다: " + request.getCommand());

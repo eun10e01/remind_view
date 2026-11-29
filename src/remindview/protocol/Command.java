@@ -76,4 +76,26 @@ public final class Command {
 
     /** 내가 스크랩한 기록 목록. params: userId → data: List<ContentRecord> */
     public static final String GET_SCRAPPED_RECORDS = "GET_SCRAPPED_RECORDS";
+
+    // ===== 팔로우 =====
+
+    /** 아이디로 프로필 검색. params: loginId → data: User (비밀번호는 비어 있음) */
+    public static final String SEARCH_PROFILE = "SEARCH_PROFILE";
+
+    /** 팔로우(상대에게 알림이 간다). params: followerId(나), followingId(상대) */
+    public static final String FOLLOW = "FOLLOW";
+
+    /** 언팔로우. params: followerId(나), followingId(상대) */
+    public static final String UNFOLLOW = "UNFOLLOW";
+
+    /** 내가 팔로우하는 사람 목록. params: userId → data: List<Follow> */
+    public static final String GET_FOLLOWING = "GET_FOLLOWING";
+
+    /** 나를 팔로우하는 사람 목록. params: userId → data: List<Follow> */
+    public static final String GET_FOLLOWERS = "GET_FOLLOWERS";
+
+    // ===== 알림 =====
+
+    /** 내가 받은 알림 목록. params: userId → data: List<Notification> */
+    public static final String GET_NOTIFICATIONS = "GET_NOTIFICATIONS";
 }

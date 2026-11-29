@@ -1,12 +1,17 @@
 package remindview.server;
 
 import remindview.dao.CommentDao;
+import remindview.dao.FollowDao;
 import remindview.dao.LikeDao;
 import remindview.dao.LoginHistoryDao;
+import remindview.dao.NotificationDao;
 import remindview.dao.RecordDao;
 import remindview.dao.ScrapDao;
 import remindview.dao.UserDao;
 import remindview.service.CommentService;
+import remindview.service.FollowNService;
+import remindview.service.FollowService;
+import remindview.service.NotificationService;
 import remindview.service.LikeService;
 import remindview.service.RecordService;
 import remindview.service.ScrapService;
@@ -35,6 +40,8 @@ public class ServerMain {
         CommentDao commentDao = new CommentDao();
         LikeDao likeDao = new LikeDao();
         ScrapDao scrapDao = new ScrapDao();
+        FollowDao followDao = new FollowDao();
+        NotificationDao notificationDao = new NotificationDao();
 
         // Service (기능 처리)
         UserService userService = new UserService(userDao, loginHistoryDao);
@@ -42,9 +49,13 @@ public class ServerMain {
         CommentService commentService = new CommentService(commentDao, recordDao);
         LikeService likeService = new LikeService(likeDao, recordDao);
         ScrapService scrapService = new ScrapService(scrapDao, recordDao);
+        FollowService followService = new FollowService(userDao, followDao);
+        FollowNService followNService = new FollowNService(notificationDao, userDao);
+        NotificationService notificationService = new NotificationService(notificationDao);
 
         // Router (요청 분배)
-        RequestRouter router = new RequestRouter(userService, recordService, commentService, likeService, scrapService);
+        RequestRouter router = new RequestRouter(userService, recordService, commentService, likeService, scrapService,
+                followService, followNService, notificationService);
 
         int count = 0;
         try (ServerSocket serverSocket = new ServerSocket(PORT)) {

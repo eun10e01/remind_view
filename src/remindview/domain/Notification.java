@@ -8,9 +8,19 @@ public class Notification {
 	private long postId;
 	private String message;
 	private boolean isRead;
-	private void markasRead() {};
-	
+	//읽음 상태 변경 메소드
+	public void markAsRead() {
+		this.isRead = true;
+	}
 	//알림 생성할 때 사용
+	public Notification(long notificationId, long receiverId, long senderId, String message, boolean isRead) {
+		this.notificationId = notificationId;
+		this.receiverId = receiverId;
+		this.senderId = senderId;
+		this.message = message;
+		this.isRead = isRead;
+	}
+	
 	public Notification(long notificationId, long receiverId, long senderId, long postId, String message, boolean isRead) {
 		this.notificationId = notificationId;
 		this.receiverId = receiverId;

@@ -8,10 +8,9 @@ import remindview.domain.User;
 import remindview.repository.LoginHistoryRepository;
 import remindview.repository.UserRepository;
 import remindview.util.ServiceException;
+import remindview.util.ValidateFormat;
 
 public class UserService {
-    // 공백 없이 영문 알파벳(대소문자포함)과 숫자만 1~30자 허용
-    private static final String ALLOWED_PATTERN = "^[a-zA-Z0-9]{1,30}$"; //gemini 사용
     // 사용할 레포지터리
     private final UserRepository userRepository;
     private final LoginHistoryRepository loginHistoryRepository;
@@ -26,9 +25,9 @@ public class UserService {
         if (user == null) {
             throw new ServiceException("해당 회원 정보가 존재하지 않습니다.");
         } //오류 처리는 ServiceException으로 통일
-        validateFormat(user.getLoginId(), "아이디");
-        validateFormat(user.getPassword(), "비밀번호");
-        validateFormat(user.getNickname(), "닉네임");
+        ValidateFormat.validateFormat(user.getLoginId(), "아이디");
+        ValidateFormat.validateFormat(user.getPassword(), "비밀번호");
+        ValidateFormat.validateFormat(user.getNickname(), "닉네임");
 
         if (Boolean.TRUE.equals(userRepository.existsByLoginId(user.getLoginId()))) {
             throw new ServiceException("중복된 아이디입니다.");
@@ -68,16 +67,4 @@ public class UserService {
         System.out.println("로그아웃되었습니다.");
     }
 
-    private void validateFormat(String value, String fieldName) {
-    	//형식에 맞지 않는 값이 들어왔을 대 Exception 던져서 회원 가입 중단 시킴.
-        if (value == null || value.isEmpty()) {
-            throw new ServiceException(fieldName + " 입력값이 비어 있습니다.");
-        }
-        if (value.length() > 30) {
-            throw new ServiceException(fieldName + " 길이 초과 (30자 이하만 가능)");
-        }
-        if (!value.matches(ALLOWED_PATTERN)) {
-            throw new ServiceException(fieldName + " 형식 오류 (공백 없이 영문과 숫자만 가능)");
-        }
-    }
 }

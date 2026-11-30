@@ -51,4 +51,13 @@ public class NetworkRecordApi implements RecordApi {
                 .put("content", content)
                 .put("isShared", isShared));
     }
+    
+    @Override
+    public Response deleteRecord(long recordId, long userId)
+            throws IOException {
+        Request request = new Request(Command.DELETE_RECORD);
+        request.put("recordId", recordId);
+        request.put("userId", userId);
+        return client.send(request);
+    }
 }

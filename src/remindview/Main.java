@@ -1,6 +1,14 @@
 package remindview;
 
 import java.io.IOException;
+import java.util.function.LongConsumer;
+import java.util.function.LongSupplier;
+
+import remindview.controller.CommentApi;
+import remindview.controller.NetworkCommentApi;
+import remindview.controller.ReactionApi;
+import remindview.controller.NetworkReactionApi;
+import remindview.controller.RecordDetailController;
 
 import remindview.controller.MainRecordController;
 import remindview.controller.RecordApi;
@@ -87,8 +95,14 @@ public class Main {
         
         //
         final long[] loggedInUserId = {0L};
+        final RecordDetailController[] detailControllerHolder = new RecordDetailController[1];
         //메인기록용 통신 객체 및 컨트롤러 생성
-        MainRecordController mainRecordController = new MainRecordController(mainFrame.getMainRecordPanel(),recordApi,networkExecutor,guiExecutor, recordId -> mainFrame.showRecordDetail());
+        MainRecordController mainRecordController = new MainRecordController(mainFrame.getMainRecordPanel(),recordApi,networkExecutor,guiExecutor, new LongConsumer() {
+            @Override
+            public void accept(long recordId) {
+                detailControllerHolder[0].open(recordId);
+            }
+        });
         
         RecordFormController recordFormController = new RecordFormController(mainFrame.getRecordFormPanel(),recordApi,networkExecutor,guiExecutor,
                 new LongSupplier() {
@@ -120,6 +134,50 @@ public class Main {
                     }
                 }
         );
+        
+        CommentApi commentApi =new NetworkCommentApi(client);
+
+        ReactionApi reactionApi =new NetworkReactionApi(client);
+
+        detailControllerHolder[0] =
+                new RecordDetailController(
+                        mainFrame.getRecordDetailPanel(),
+                        recordApi,
+                        commentApi,
+                        reactionApi,
+                        networkExecutor,
+                        guiExecutor,
+
+                        new LongSupplier() {
+                            @Override
+                            public long getAsLong() {
+                                return loggedInUserId[0];
+                            }
+                        },
+
+                        new LongConsumer() {
+                            @Override
+                            public void accept(long recordId) {
+                                recordFormController.beginEdit(
+                                        recordId);
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showRecordDetail();
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showMain();
+                                mainRecordController.loadRecords();
+                            }
+                        }
+                );
         
         //패널 이동(UI-03의 글쓰기, 마이페이지, 알림 버튼)
         mainFrame.getMainRecordPanel().setWriteAction(

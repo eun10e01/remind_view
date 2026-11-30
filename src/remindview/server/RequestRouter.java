@@ -148,7 +148,12 @@ public class RequestRouter {
 
                 case Command.GET_LIKE_COUNT:
                     return Response.ok(likeService.getLikeCount(getLong(request, "recordId")));
-
+                
+                case Command.IS_LIKED:
+                    return Response.ok(likeService.isLiked(
+                            getLong(request, "userId"),
+                            getLong(request, "recordId")));
+                 
                 // ===== 스크랩 =====
                 case Command.TOGGLE_SCRAP: {
                     boolean scrapped = scrapService.toggleScrap(

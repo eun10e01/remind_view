@@ -19,4 +19,7 @@ public interface RecordApi {
     
     //수정시 기존 기록 수정본으로 변경 요청
     Response updateRecord(long recordId, long userId, String youtubeUrl, String title, String content, boolean isShared) throws IOException;
+    
+    //기록 삭제 요청
+    Response deleteRecord(long recordId, long userId) throws IOException;
 }

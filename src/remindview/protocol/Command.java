@@ -68,6 +68,9 @@ public final class Command {
 
     /** 좋아요 개수. params: recordId → data: Integer */
     public static final String GET_LIKE_COUNT = "GET_LIKE_COUNT";
+    
+    /** 좋아요 여부. params: userId, recordId → data: Boolean */
+    public static final String IS_LIKED = "IS_LIKED";
 
     // ===== 스크랩 =====
 

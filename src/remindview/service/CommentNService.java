@@ -40,6 +40,7 @@ public class CommentNService extends NotificationService {
         if (notification.getNotificationId() <= 0) {
             throw new ServiceException("유효하지 않은 알림 정보입니다.");
         }
+        notificationRepository.changeIsRead(notification);
         return notification;
     }
 }

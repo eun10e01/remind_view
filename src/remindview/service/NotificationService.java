@@ -33,6 +33,7 @@ public class NotificationService {
             throw new ServiceException("존재하지 않는 알림입니다: " + notificationId);
         }
         notification.markAsRead();
+        notificationRepository.changeIsRead(notification);
         return notification;
     }
 

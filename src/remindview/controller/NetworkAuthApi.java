@@ -16,7 +16,7 @@ public class NetworkAuthApi implements AuthApi {
 
     @Override
     public Response login(String loginId, String password) throws IOException {
-        Request request = new Request("LOGIN") //서버에서 Command.java에 LOGIN 추가하면 Command.LOGIN으로 수정
+        Request request = new Request(Command.LOGIN) //서버에서 Command.java에 LOGIN 추가하면 Command.LOGIN으로 수정
                 .put("loginId", loginId)
                 .put("password", password);
 
@@ -26,7 +26,7 @@ public class NetworkAuthApi implements AuthApi {
     @Override
     public Response register(String loginId, String password, String nickname)
             throws IOException {
-        Request request = new Request("REGISTER") //서버에서 Command.java에 REGISTER 추가하면 Command.REGISTER로 수정
+        Request request = new Request(Command.REGISTER) //서버에서 Command.java에 REGISTER 추가하면 Command.REGISTER로 수정
                 .put("loginId", loginId)
                 .put("password", password)
                 .put("nickname", nickname);

@@ -1,6 +1,8 @@
 package remindview.domain;
 
-public class Notification {
+import java.io.Serializable;
+
+public class Notification implements Serializable{
 
 	private long notificationId; //long으로 타입 변경
 	private long receiverId;

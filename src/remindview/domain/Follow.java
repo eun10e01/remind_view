@@ -1,6 +1,8 @@
 package remindview.domain;
 
-public class Follow {
+import java.io.Serializable;
+
+public class Follow implements Serializable{
 	private long followerId; //long으로 타입변경
 	private long followingId;
 	

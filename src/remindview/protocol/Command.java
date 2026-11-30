@@ -37,6 +37,9 @@ public final class Command {
 
     /** 전체 공개 기록 목록(최신순). params: 없음 → data: List<ContentRecord> */
     public static final String GET_SHARED_RECORDS = "GET_SHARED_RECORDS";
+    
+    /** 공개 기록 검색. params: keyword → data: List<ContentRecord> */
+    public static final String SEARCH_SHARED_RECORDS = "SEARCH_SHARED_RECORDS";
 
     /** 기록 수정(작성자만). params: recordId, userId(로그인한 회원), youtubeUrl, title, content, isShared */
     public static final String UPDATE_RECORD = "UPDATE_RECORD";

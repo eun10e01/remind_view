@@ -1,6 +1,9 @@
 package remindview.view;
 
 import javax.swing.JPanel;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.JOptionPane;
 import java.awt.Color;
 import java.awt.Font;
 import javax.swing.ButtonGroup;
@@ -11,12 +14,18 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JButton;
 
-public class RecordFormPanel extends JPanel {
+public class RecordFormPanel extends JPanel implements RecordFormView {
 
 	private static final long serialVersionUID = 1L;
 	private JTextField youtubeUrlField;
 	private JTextField recordTitleField;
-
+	private JTextArea recordFormTextArea;
+	private JRadioButton publicRadioButton;
+	private JRadioButton privateRadioButton;
+	private JButton saveButton;
+	private JButton cancelButton;
+	
+	
 	/**
 	 * Create the panel.
 	 */
@@ -56,7 +65,7 @@ public class RecordFormPanel extends JPanel {
 	    scrollPane.setBounds(32, 249, 634, 166);
 	    add(scrollPane);
 
-	    JTextArea recordFormTextArea = new JTextArea();
+	    recordFormTextArea = new JTextArea();
 	    recordFormTextArea.setLineWrap(true);
 	    recordFormTextArea.setWrapStyleWord(true);
 	    recordFormTextArea.setMargin(new java.awt.Insets(10, 10, 10, 10));
@@ -67,12 +76,12 @@ public class RecordFormPanel extends JPanel {
 	    visibilityLabel.setBounds(32, 428, 150, 20);
 	    add(visibilityLabel);
 
-	    JRadioButton publicRadioButton = new JRadioButton("공개");
+	    publicRadioButton = new JRadioButton("공개");
 	    publicRadioButton.setBackground(Color.WHITE);
 	    publicRadioButton.setBounds(28, 451, 80, 26);
 	    add(publicRadioButton);
 
-	    JRadioButton privateRadioButton = new JRadioButton("비공개");
+	    privateRadioButton = new JRadioButton("비공개");
 	    privateRadioButton.setBackground(Color.WHITE);
 	    privateRadioButton.setBounds(110, 451, 90, 26);
 	    add(privateRadioButton);
@@ -82,12 +91,93 @@ public class RecordFormPanel extends JPanel {
 	    visibilityGroup.add(privateRadioButton);
 	    publicRadioButton.setSelected(true);
 
-	    JButton saveButton = new JButton("저장");
+	    saveButton = new JButton("저장");
 	    saveButton.setBounds(32, 488, 70, 34);
 	    add(saveButton);
 
-	    JButton cancelButton = new JButton("취소");
+	    cancelButton = new JButton("취소");
 	    cancelButton.setBounds(112, 488, 70, 34);
 	    add(cancelButton);
+	}
+	
+	@Override
+	public String getYoutubeUrl() {
+	    return youtubeUrlField.getText();
+	}
+
+	@Override
+	public String getRecordTitle() {
+	    return recordTitleField.getText();
+	}
+
+	@Override
+	public String getRecordContent() {
+	    return recordFormTextArea.getText();
+	}
+
+	@Override
+	public boolean isShared() {
+	    return publicRadioButton.isSelected();
+	}
+
+	@Override
+	public void setSaveAction(final Runnable action) {
+	    saveButton.addActionListener(new ActionListener() {
+	        @Override
+	        public void actionPerformed(ActionEvent e) {
+	            action.run();
+	        }
+	    });
+	}
+
+	@Override
+	public void setCancelAction(final Runnable action) {
+	    cancelButton.addActionListener(new ActionListener() {
+	        @Override
+	        public void actionPerformed(ActionEvent e) {
+	            action.run();
+	        }
+	    });
+	}
+
+	@Override
+	public void clearForm() {
+	    youtubeUrlField.setText("");
+	    recordTitleField.setText("");
+	    recordFormTextArea.setText("");
+	    publicRadioButton.setSelected(true);
+	    recordFormTextArea.setCaretPosition(0);
+	}
+
+	@Override
+	public void setFormData(String youtubeUrl, String title,String content, boolean shared) {
+	    youtubeUrlField.setText(youtubeUrl == null ? "" : youtubeUrl);
+	    recordTitleField.setText(title == null ? "" : title);
+	    recordFormTextArea.setText(content == null ? "" : content);
+
+	    if (shared) {
+	        publicRadioButton.setSelected(true);
+	    } else {
+	        privateRadioButton.setSelected(true);
+	    }
+
+	    recordFormTextArea.setCaretPosition(0);
+	}
+
+	@Override
+	public void showMessage(String message) {
+	    JOptionPane.showMessageDialog(
+	            this, message, "안내", JOptionPane.INFORMATION_MESSAGE);
+	}
+
+	@Override
+	public void showError(String message) {
+	    JOptionPane.showMessageDialog(
+	            this, message, "오류", JOptionPane.ERROR_MESSAGE);
+	}
+	
+	public void setBusy(boolean busy) {
+	    saveButton.setEnabled(!busy);
+	    cancelButton.setEnabled(!busy);
 	}
 }

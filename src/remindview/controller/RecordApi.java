@@ -10,4 +10,13 @@ public interface RecordApi {
     
     //검색어에 맞는 공개 기록 목록 요청
     Response searchSharedRecords(String keyword) throws IOException;
+    
+    //새로 작성 가능하도록 요청
+    Response createRecord(long userId, String youtubeUrl, String title, String content, boolean isShared) throws IOException;
+    
+    //수정시 기존 기록 불러오기 요청
+    Response getRecord(long recordId) throws IOException;
+    
+    //수정시 기존 기록 수정본으로 변경 요청
+    Response updateRecord(long recordId, long userId, String youtubeUrl, String title, String content, boolean isShared) throws IOException;
 }

@@ -1,6 +1,7 @@
 package remindview;
 
 import java.io.IOException;
+
 import remindview.controller.MainRecordController;
 import remindview.controller.RecordApi;
 import remindview.controller.NetworkRecordApi;
@@ -20,6 +21,9 @@ import remindview.controller.NetworkAuthApi;
 import remindview.controller.SignupController;
 import remindview.protocol.Response;
 import remindview.view.MainFrame;
+import remindview.controller.RecordFormController;
+import remindview.domain.User;
+import java.util.function.LongSupplier;
 
 public class Main {
 
@@ -81,12 +85,45 @@ public class Main {
         new AuthController(mainFrame);
         RecordApi recordApi = new NetworkRecordApi(client);
         
+        //
+        final long[] loggedInUserId = {0L};
         //메인기록용 통신 객체 및 컨트롤러 생성
         MainRecordController mainRecordController = new MainRecordController(mainFrame.getMainRecordPanel(),recordApi,networkExecutor,guiExecutor, recordId -> mainFrame.showRecordDetail());
         
+        RecordFormController recordFormController = new RecordFormController(mainFrame.getRecordFormPanel(),recordApi,networkExecutor,guiExecutor,
+                new LongSupplier() {
+                    @Override
+                    public long getAsLong() {
+                        return loggedInUserId[0];
+                    }
+                },
+
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mainFrame.showRecordForm();
+                    }
+                },
+                //저장 후 메인 화면으로 이동 및 기록 갱신
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mainFrame.showMain();
+                        mainRecordController.loadRecords();
+                    }
+                },
+                //작성 혹은 수정 취소 시 메인 화면으로 이동
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mainFrame.showMain();
+                    }
+                }
+        );
+        
         //패널 이동(UI-03의 글쓰기, 마이페이지, 알림 버튼)
         mainFrame.getMainRecordPanel().setWriteAction(
-                () -> mainFrame.showRecordForm());
+                recordFormController::beginCreate);
         mainFrame.getMainRecordPanel().setMyPageAction(
                 () -> mainFrame.showMyPage());
         mainFrame.getMainRecordPanel().setNotificationAction(
@@ -95,12 +132,15 @@ public class Main {
         
         // 로그인 버튼 -> 로그인 요청
         new LoginController(mainFrame.getLoginPanel(),authApi,networkExecutor,guiExecutor,new Consumer<Response>() {
-                    @Override
-                    public void accept(Response response) {
-                    	  mainFrame.showMain();
-                    	  mainRecordController.loadRecords();
-                    }
-                }
+        	@Override
+        	public void accept(Response response) {
+        	    User user = (User) response.getData();
+        	    loggedInUserId[0] = user.getUserId();
+
+        	    mainFrame.showMain();
+        	    mainRecordController.loadRecords();
+        	}
+          }
         );
 
         // 가입하기 버튼 -> 회원가입 요청

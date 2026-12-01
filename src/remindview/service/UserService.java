@@ -66,5 +66,16 @@ public class UserService {
         loginHistoryRepository.storeLoginTime(loginHistory);
         System.out.println("로그아웃되었습니다.");
     }
+    
+    //userId로 사용자 정보 조회
+    public User getUser(long userId) {
+        User user = userRepository.findByUserId(userId);
+
+        if (user == null) {
+            throw new ServiceException("존재하지 않는 사용자입니다.");
+        }
+
+        return user;
+    }
 
 }

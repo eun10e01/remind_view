@@ -44,6 +44,11 @@ public class RecordService {
 	    return recordRepository.searchSharedByKeyword(keyword);
 	}
 	
+	//사용자id로 전체 기록 목록 조회
+	public List<ContentRecord> getMyRecords(long userId) {
+	    return recordRepository.findByUserId(userId);
+	}
+	
 	//기록 수정
 	public void updateRecord(long recordId, long loginUserId, String newYoutubeUrl, String newTitle, String newContent, boolean isShared) {
 		ContentRecord record = recordRepository.findById(recordId).orElseThrow(() -> new ServiceException("수정할 기록이 존재하지 않습니다."));

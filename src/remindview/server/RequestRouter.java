@@ -76,6 +76,19 @@ public class RequestRouter {
                 case Command.LOGOUT:
                     userService.logout(getLong(request, "userId"));
                     return Response.ok("로그아웃되었습니다.", null);
+                    
+                case Command.GET_USER: {
+                    User user = userService.getUser(
+                            getLong(request, "userId"));
+
+                    User safeUser = new User(
+                            user.getUserId(),
+                            user.getLoginId(),
+                            null,
+                            user.getNickname());
+
+                    return Response.ok(safeUser);
+                }
 
                 // ===== 기록 =====
                 case Command.CREATE_RECORD:
@@ -96,6 +109,11 @@ public class RequestRouter {
                 case Command.SEARCH_SHARED_RECORDS:
                     return Response.ok(new ArrayList<>(
                             recordService.searchSharedRecords(request.getString("keyword"))));
+                    
+                case Command.GET_MY_RECORDS:
+                    return Response.ok(new ArrayList<>(
+                            recordService.getMyRecords(
+                                    getLong(request, "userId"))));
                     
                 case Command.UPDATE_RECORD:
                     recordService.updateRecord(

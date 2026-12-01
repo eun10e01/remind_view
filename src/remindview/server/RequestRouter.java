@@ -130,6 +130,11 @@ public class RequestRouter {
                             getLong(request, "recordId"),
                             getLong(request, "userId"));
                     return Response.ok("기록이 삭제되었습니다.", null);
+                    
+                case Command.GET_USER_SHARED_RECORDS:
+                    return Response.ok(new ArrayList<>(
+                            recordService.getUserSharedRecords(
+                                    getLong(request, "userId"))));
 
                 // ===== 댓글 =====
                 case Command.ADD_COMMENT:

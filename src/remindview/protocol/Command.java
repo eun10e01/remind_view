@@ -52,6 +52,9 @@ public final class Command {
 
     /** 기록 삭제(작성자만). params: recordId, userId(로그인한 회원) */
     public static final String DELETE_RECORD = "DELETE_RECORD";
+    
+    /** 사용자 공개 기록. params: userId → data: List<ContentRecord> */
+    public static final String GET_USER_SHARED_RECORDS = "GET_USER_SHARED_RECORDS";
 
     // ===== 댓글 =====
 

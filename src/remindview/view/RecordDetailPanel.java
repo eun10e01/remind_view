@@ -103,7 +103,7 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
                 0, 0, 1, 0, new Color(220, 220, 220)));
         panel.add(panel_1);
 
-        JLabel authorAvatarLabel = new JLabel("작성자 사진");
+        JLabel authorAvatarLabel = new DefaultProfileImage();
         authorAvatarLabel.setBounds(0, 8, 86, 30);
         panel_1.add(authorAvatarLabel);
 

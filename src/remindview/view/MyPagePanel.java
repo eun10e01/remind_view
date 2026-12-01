@@ -53,7 +53,7 @@ public class MyPagePanel extends JPanel implements MyPageView{
         profilePanel.setBounds(32, 27, 634, 52);
         add(profilePanel);
 
-        JLabel profileImagePanel = new JLabel("프로필 사진");
+        JLabel profileImagePanel = new DefaultProfileImage();
         profileImagePanel.setBounds(0, 7, 90, 32);
         profilePanel.add(profileImagePanel);
 
@@ -383,8 +383,7 @@ public class MyPagePanel extends JPanel implements MyPageView{
             JPanel item = new JPanel();
             setItemStyle(item, 100);
 
-            JLabel imageLabel =
-                    new JLabel("프로필 사진");
+            JLabel imageLabel = new DefaultProfileImage();
             imageLabel.setBounds(
                     16, 12, 90, 30);
             item.add(imageLabel);

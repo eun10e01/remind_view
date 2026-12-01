@@ -25,4 +25,7 @@ public interface RecordApi {
     
     //사용자id로 기록 전체 목록 요청
     Response getMyRecords(long userId) throws IOException;
+    
+    //사용자id로 그 사람의 공개 기록 목록 조회
+    Response getUserSharedRecords(long userId) throws IOException;
 }

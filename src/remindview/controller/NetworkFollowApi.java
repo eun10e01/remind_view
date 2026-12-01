@@ -32,4 +32,14 @@ public class NetworkFollowApi implements FollowApi {
         request.put("followingId", followingId);
         return client.send(request);
     }
+    
+    @Override
+    public Response follow(
+            long followerId, long followingId)
+            throws IOException {
+        Request request = new Request(Command.FOLLOW);
+        request.put("followerId", followerId);
+        request.put("followingId", followingId);
+        return client.send(request);
+    }
 }

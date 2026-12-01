@@ -7,6 +7,7 @@ import java.util.function.LongSupplier;
 import remindview.controller.FollowApi;
 import remindview.controller.NetworkFollowApi;
 import remindview.controller.UserApi;
+import remindview.controller.UserProfileController;
 import remindview.controller.NetworkUserApi;
 import remindview.controller.MyPageController;
 
@@ -191,6 +192,7 @@ public class Main {
 
         UserApi userApi =new NetworkUserApi(client);
         
+        final UserProfileController[] profileControllerHolder = new UserProfileController[1];
         //ui-06 마이페이지 컨트롤러
         final MyPageController myPageController = new MyPageController(
                         mainFrame.getMyPagePanel(),
@@ -219,11 +221,8 @@ public class Main {
 
                         new LongConsumer() {
                             @Override
-                            public void accept(
-                                    long userId) {
-                                // UI-07 구현 시 이곳에서
-                                // UserProfileController.open(userId) 호출
-                                mainFrame.showUserProfile();
+                            public void accept(long userId) {
+                                profileControllerHolder[0].open(userId);
                             }
                         },
 
@@ -231,6 +230,48 @@ public class Main {
                             @Override
                             public void run() {
                                 mainFrame.showMyPage();
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showMain();
+                                mainRecordController.loadRecords();
+                            }
+                        }
+                );
+        
+        //ui-07 사용자 프로필 컨트롤러
+        profileControllerHolder[0] =
+                new UserProfileController(
+                        mainFrame.getUserProfilePanel(),
+                        userApi,
+                        recordApi,
+                        followApi,
+                        networkExecutor,
+                        guiExecutor,
+
+                        new LongSupplier() {
+                            @Override
+                            public long getAsLong() {
+                                return loggedInUserId[0];
+                            }
+                        },
+
+                        new LongConsumer() {
+                            @Override
+                            public void accept(
+                                    long recordId) {
+                                detailControllerHolder[0]
+                                        .open(recordId);
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showUserProfile();
                             }
                         },
 

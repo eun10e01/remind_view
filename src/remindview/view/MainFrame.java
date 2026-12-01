@@ -122,4 +122,8 @@ public class MainFrame extends JFrame {
     public MyPagePanel getMyPagePanel() {
         return myPagePanel;
     }
+    
+    public UserProfilePanel getUserProfilePanel() {
+        return userProfilePanel;
+    }
 }

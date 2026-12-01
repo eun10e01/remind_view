@@ -22,4 +22,7 @@ public interface RecordApi {
     
     //기록 삭제 요청
     Response deleteRecord(long recordId, long userId) throws IOException;
+    
+    //사용자id로 기록 전체 목록 요청
+    Response getMyRecords(long userId) throws IOException;
 }

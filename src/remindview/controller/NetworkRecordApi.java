@@ -60,4 +60,13 @@ public class NetworkRecordApi implements RecordApi {
         request.put("userId", userId);
         return client.send(request);
     }
+    
+    @Override
+    public Response getMyRecords(long userId)
+            throws IOException {
+        Request request =
+                new Request(Command.GET_MY_RECORDS);
+        request.put("userId", userId);
+        return client.send(request);
+    }
 }

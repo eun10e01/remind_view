@@ -14,4 +14,6 @@ public interface ReactionApi {
     Response isScrapped(long userId, long recordId) throws IOException;
 
     Response toggleScrap(long userId, long recordId) throws IOException;
+    
+    Response getScrappedRecords(long userId) throws IOException;
 }

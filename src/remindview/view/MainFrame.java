@@ -119,4 +119,7 @@ public class MainFrame extends JFrame {
         return recordDetailPanel;
     }
     
+    public MyPagePanel getMyPagePanel() {
+        return myPagePanel;
+    }
 }

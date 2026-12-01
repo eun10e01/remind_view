@@ -56,4 +56,13 @@ public class NetworkReactionApi implements ReactionApi {
         request.put("recordId", recordId);
         return client.send(request);
     }
+    
+    @Override
+    public Response getScrappedRecords(long userId)
+            throws IOException {
+        Request request =
+                new Request(Command.GET_SCRAPPED_RECORDS);
+        request.put("userId", userId);
+        return client.send(request);
+    }
 }

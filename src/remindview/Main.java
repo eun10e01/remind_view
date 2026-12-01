@@ -4,6 +4,12 @@ import java.io.IOException;
 import java.util.function.LongConsumer;
 import java.util.function.LongSupplier;
 
+import remindview.controller.FollowApi;
+import remindview.controller.NetworkFollowApi;
+import remindview.controller.UserApi;
+import remindview.controller.NetworkUserApi;
+import remindview.controller.MyPageController;
+
 import remindview.controller.CommentApi;
 import remindview.controller.NetworkCommentApi;
 import remindview.controller.ReactionApi;
@@ -96,7 +102,8 @@ public class Main {
         //
         final long[] loggedInUserId = {0L};
         final RecordDetailController[] detailControllerHolder = new RecordDetailController[1];
-        //메인기록용 통신 객체 및 컨트롤러 생성
+        
+        //ui-03 메인기록용 통신 객체 및 컨트롤러 생성
         MainRecordController mainRecordController = new MainRecordController(mainFrame.getMainRecordPanel(),recordApi,networkExecutor,guiExecutor, new LongConsumer() {
             @Override
             public void accept(long recordId) {
@@ -104,6 +111,7 @@ public class Main {
             }
         });
         
+        //ui-04 기록 작성 및 수정 컨트롤러
         RecordFormController recordFormController = new RecordFormController(mainFrame.getRecordFormPanel(),recordApi,networkExecutor,guiExecutor,
                 new LongSupplier() {
                     @Override
@@ -138,9 +146,9 @@ public class Main {
         CommentApi commentApi =new NetworkCommentApi(client);
 
         ReactionApi reactionApi =new NetworkReactionApi(client);
-
-        detailControllerHolder[0] =
-                new RecordDetailController(
+        
+        //ui-05 기록 상세 컨트롤러
+        detailControllerHolder[0] = new RecordDetailController(
                         mainFrame.getRecordDetailPanel(),
                         recordApi,
                         commentApi,
@@ -179,11 +187,73 @@ public class Main {
                         }
                 );
         
+        FollowApi followApi =new NetworkFollowApi(client);
+
+        UserApi userApi =new NetworkUserApi(client);
+        
+        //ui-06 마이페이지 컨트롤러
+        final MyPageController myPageController = new MyPageController(
+                        mainFrame.getMyPagePanel(),
+                        recordApi,
+                        reactionApi,
+                        followApi,
+                        userApi,
+                        networkExecutor,
+                        guiExecutor,
+
+                        new LongSupplier() {
+                            @Override
+                            public long getAsLong() {
+                                return loggedInUserId[0];
+                            }
+                        },
+
+                        new LongConsumer() {
+                            @Override
+                            public void accept(
+                                    long recordId) {
+                                detailControllerHolder[0]
+                                        .open(recordId);
+                            }
+                        },
+
+                        new LongConsumer() {
+                            @Override
+                            public void accept(
+                                    long userId) {
+                                // UI-07 구현 시 이곳에서
+                                // UserProfileController.open(userId) 호출
+                                mainFrame.showUserProfile();
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showMyPage();
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showMain();
+                                mainRecordController.loadRecords();
+                            }
+                        }
+                );
+        
+        
         //패널 이동(UI-03의 글쓰기, 마이페이지, 알림 버튼)
         mainFrame.getMainRecordPanel().setWriteAction(
                 recordFormController::beginCreate);
         mainFrame.getMainRecordPanel().setMyPageAction(
-                () -> mainFrame.showMyPage());
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        myPageController.open();
+                    }
+                });
         mainFrame.getMainRecordPanel().setNotificationAction(
                 () -> mainFrame.showNotification());
         

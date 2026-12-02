@@ -1,6 +1,9 @@
 package remindview;
 
 import java.io.IOException;
+import remindview.controller.NotificationApi;
+import remindview.controller.NetworkNotificationApi;
+import remindview.controller.NotificationController;
 import java.util.function.LongConsumer;
 import java.util.function.LongSupplier;
 
@@ -284,6 +287,55 @@ public class Main {
                         }
                 );
         
+        //ui-08 컨트롤러
+        NotificationApi notificationApi = new NetworkNotificationApi(client);
+
+        final NotificationController notificationController =
+                new NotificationController(
+                        mainFrame.getNotificationPanel(),
+                        notificationApi,
+                        networkExecutor,
+                        guiExecutor,
+
+                        new LongSupplier() {
+                            @Override
+                            public long getAsLong() {
+                                return loggedInUserId[0];
+                            }
+                        },
+
+                        new LongConsumer() {
+                            @Override
+                            public void accept(long recordId) {
+                                detailControllerHolder[0]
+                                        .open(recordId);
+                            }
+                        },
+
+                        new LongConsumer() {
+                            @Override
+                            public void accept(long senderId) {
+                                profileControllerHolder[0]
+                                        .open(senderId);
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showNotification();
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showMain();
+                                mainRecordController.loadRecords();
+                            }
+                        }
+                );
+        
         
         //패널 이동(UI-03의 글쓰기, 마이페이지, 알림 버튼)
         mainFrame.getMainRecordPanel().setWriteAction(
@@ -296,7 +348,12 @@ public class Main {
                     }
                 });
         mainFrame.getMainRecordPanel().setNotificationAction(
-                () -> mainFrame.showNotification());
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        notificationController.open();
+                    }
+                });
         
         
         // 로그인 버튼 -> 로그인 요청

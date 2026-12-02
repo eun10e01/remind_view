@@ -126,4 +126,8 @@ public class MainFrame extends JFrame {
     public UserProfilePanel getUserProfilePanel() {
         return userProfilePanel;
     }
+    
+    public NotificationPanel getNotificationPanel() {
+        return notificationPanel;
+    }
 }

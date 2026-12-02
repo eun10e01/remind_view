@@ -92,7 +92,11 @@ public class RequestRouter {
 
                 case Command.GET_SHARED_RECORDS:
                     return Response.ok(new ArrayList<>(recordService.getSharedRecords()));
-
+                
+                case Command.SEARCH_SHARED_RECORDS:
+                    return Response.ok(new ArrayList<>(
+                            recordService.searchSharedRecords(request.getString("keyword"))));
+                    
                 case Command.UPDATE_RECORD:
                     recordService.updateRecord(
                             getLong(request, "recordId"),

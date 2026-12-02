@@ -107,5 +107,8 @@ public class MainFrame extends JFrame {
         return signupPanel;
     }
     
+    public MainRecordPanel getMainRecordPanel() {
+        return mainRecordPanel;
+    }
     
 }

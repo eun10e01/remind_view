@@ -1,6 +1,9 @@
 package remindview;
 
 import java.io.IOException;
+import remindview.controller.MainRecordController;
+import remindview.controller.RecordApi;
+import remindview.controller.NetworkRecordApi;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.concurrent.Executor;
@@ -26,26 +29,21 @@ public class Main {
             @Override
             public void run() {
                 try {
-                    final NetworkClient client =
-                            new NetworkClient("127.0.0.1", 9999);
+                    final NetworkClient client =new NetworkClient("127.0.0.1", 9999);
 
-                    // 창 생성과 버튼 연결은 Swing 화면 스레드에서 실행
+                    // 창 생성과 버튼 연결은 Swing 화면 스레드에서 실행(연결 성공)
                     SwingUtilities.invokeLater(new Runnable() {
                         @Override
                         public void run() {
-                            createAndShowGui(client);
+                        	createAndShowGui(client);
                         }
                     });
-                } catch (IOException e) {
+                }  //서버 연결 실패시
+                	catch (IOException e) {
                     SwingUtilities.invokeLater(new Runnable() {
                         @Override
                         public void run() {
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    "서버에 연결할 수 없습니다. 서버 실행 상태를 확인해 주세요.",
-                                    "연결 오류",
-                                    JOptionPane.ERROR_MESSAGE
-                            );
+                            JOptionPane.showMessageDialog(null, "서버에 연결할 수 없습니다. 서버 실행 상태를 확인해 주세요.", "연결 오류", JOptionPane.ERROR_MESSAGE);
                         }
                     });
                 }
@@ -54,9 +52,12 @@ public class Main {
 
         connectThread.start();
     }
-
+    
+    //Swing창 생성 및 버튼 연결
     private static void createAndShowGui(final NetworkClient client) {
         final MainFrame mainFrame = new MainFrame();
+        
+        //로그인,회원가입 요청 보낼 객체 생성
         AuthApi authApi = new NetworkAuthApi(client);
 
         // 서버 요청은 화면을 멈추지 않도록 다른 스레드에서 실행
@@ -78,30 +79,32 @@ public class Main {
 
         // 기존 AuthController에는 두 화면 전환만 남겨둠
         new AuthController(mainFrame);
-
-        // 로그인 버튼 → 로그인 요청
-        new LoginController(
-                mainFrame.getLoginPanel(),
-                authApi,
-                networkExecutor,
-                guiExecutor,
-                new Consumer<Response>() {
+        RecordApi recordApi = new NetworkRecordApi(client);
+        
+        //메인기록용 통신 객체 및 컨트롤러 생성
+        MainRecordController mainRecordController = new MainRecordController(mainFrame.getMainRecordPanel(),recordApi,networkExecutor,guiExecutor, recordId -> mainFrame.showRecordDetail());
+        
+        //패널 이동(UI-03의 글쓰기, 마이페이지, 알림 버튼)
+        mainFrame.getMainRecordPanel().setWriteAction(
+                () -> mainFrame.showRecordForm());
+        mainFrame.getMainRecordPanel().setMyPageAction(
+                () -> mainFrame.showMyPage());
+        mainFrame.getMainRecordPanel().setNotificationAction(
+                () -> mainFrame.showNotification());
+        
+        
+        // 로그인 버튼 -> 로그인 요청
+        new LoginController(mainFrame.getLoginPanel(),authApi,networkExecutor,guiExecutor,new Consumer<Response>() {
                     @Override
                     public void accept(Response response) {
-                        // 로그인 성공 시 실행됨.
-                        // UI-03과 응답 data 형식이 정해지면
-                        // 회원 정보 저장 및 UI-03 이동 코드를 추가
+                    	  mainFrame.showMain();
+                    	  mainRecordController.loadRecords();
                     }
                 }
         );
 
-        // 가입하기 버튼 → 회원가입 요청
-        new SignupController(
-                mainFrame.getSignupPanel(),
-                authApi,
-                networkExecutor,
-                guiExecutor,
-                new Runnable() {
+        // 가입하기 버튼 -> 회원가입 요청
+        new SignupController(mainFrame.getSignupPanel(),authApi,networkExecutor,guiExecutor,new Runnable() {
                     @Override
                     public void run() {
                         mainFrame.showLogin();

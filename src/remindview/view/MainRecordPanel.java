@@ -1,6 +1,8 @@
 package remindview.view;
 
 import java.awt.Color;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.Dimension;
 import java.awt.Font;
 
@@ -12,13 +14,28 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.border.MatteBorder;
+import java.util.List;
+import java.util.function.LongConsumer;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
-public class MainRecordPanel extends JPanel {
+import javax.swing.JOptionPane;
+
+import remindview.domain.ContentRecord;
+
+public class MainRecordPanel extends JPanel implements MainRecordView {
 
     private static final long serialVersionUID = 1L;
 
     private JTextField searchField;
     private JPanel recordListPanel;
+    
+    private JButton recordButton;
+    private JButton mypageButton;
+    private JButton noticeButton;
+    private JButton searchButton;
+
+    private LongConsumer recordSelectedAction;
 
     public MainRecordPanel() {
         setLayout(null);
@@ -29,15 +46,15 @@ public class MainRecordPanel extends JPanel {
         titleLabel.setBounds(32, 32, 300, 38);
         add(titleLabel);
 
-        JButton recordButton = new JButton("글 작성");
+        recordButton = new JButton("글 작성");
         recordButton.setBounds(32, 91, 85, 36);
         add(recordButton);
 
-        JButton mypageButton = new JButton("마이페이지");
+        mypageButton = new JButton("마이페이지");
         mypageButton.setBounds(129, 91, 105, 36);
         add(mypageButton);
 
-        JButton noticeButton = new JButton("알림");
+        noticeButton = new JButton("알림");
         noticeButton.setBounds(246, 91, 70, 36);
         add(noticeButton);
 
@@ -45,7 +62,7 @@ public class MainRecordPanel extends JPanel {
         searchField.setBounds(32, 145, 550, 34);
         add(searchField);
 
-        JButton searchButton = new JButton("검색");
+        searchButton = new JButton("검색");
         searchButton.setBounds(594, 145, 72, 34);
         add(searchButton);
 
@@ -107,5 +124,91 @@ public class MainRecordPanel extends JPanel {
         item.add(previewLabel);
 
         return item;
+    }
+    
+    @Override
+    public String getKeyword() {
+        return searchField.getText();
+    }
+
+    @Override
+    public void setSearchAction(Runnable action) {
+        searchButton.addActionListener(e -> action.run());
+        searchField.addActionListener(e -> action.run()); // Enter 키로도 검색
+    }
+
+    @Override
+    public void setRecordSelectedAction(LongConsumer action) {
+        recordSelectedAction = action;
+    }
+
+    public void setWriteAction(Runnable action) {
+        recordButton.addActionListener(e -> action.run());
+    }
+
+    public void setMyPageAction(Runnable action) {
+        mypageButton.addActionListener(e -> action.run());
+    }
+
+    public void setNotificationAction(Runnable action) {
+        noticeButton.addActionListener(e -> action.run());
+    }
+
+    @Override
+    public void showRecords(List<ContentRecord> records) {
+        recordListPanel.removeAll();
+
+        for (ContentRecord record : records) {
+            String date = record.getCreatedAt() == null
+                    ? ""
+                    : record.getCreatedAt().toLocalDate().toString();
+
+            String content = record.getContent();
+            String preview = content == null ? ""
+                    : content.substring(0, Math.min(content.length(), 50));
+
+            // 현재 ContentRecord에는 작성자 닉네임이 없어 임시로 ID 표시
+            JPanel item = createRecordItem(
+                    record.getTitle(),
+                    "ID " + record.getUserId(),
+                    date,
+                    preview
+            );
+
+            MouseAdapter openDetail = new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    if (recordSelectedAction != null) {
+                        recordSelectedAction.accept(record.getRecordId());
+                    }
+                }
+            };
+
+            item.addMouseListener(openDetail);
+
+            // JLabel을 눌러도 항목 클릭이 동작하도록 연결
+            for (java.awt.Component child : item.getComponents()) {
+                child.addMouseListener(openDetail);
+            }
+
+            recordListPanel.add(item);
+        }
+
+        recordListPanel.revalidate();
+        recordListPanel.repaint();
+    }
+
+    @Override
+    public void showEmptyMessage(String message) {
+        recordListPanel.removeAll();
+        recordListPanel.add(new JLabel(message));
+        recordListPanel.revalidate();
+        recordListPanel.repaint();
+    }
+
+    @Override
+    public void showError(String message) {
+        JOptionPane.showMessageDialog(
+                this, message, "오류", JOptionPane.ERROR_MESSAGE);
     }
 }

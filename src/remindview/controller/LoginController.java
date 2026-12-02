@@ -43,8 +43,7 @@ public class LoginController {
         char[] password = view.getPassword();
 
         try {
-            if (loginId == null || loginId.trim().isEmpty()
-                    || password.length == 0) {
+            if (loginId == null || loginId.trim().isEmpty() || password.length == 0) {
                 view.showError("아이디와 비밀번호를 입력해 주세요.");
                 return;
             }
@@ -57,10 +56,8 @@ public class LoginController {
                 @Override
                 public void run() {
                     try {
-                        final Response response =
-                                authApi.login(loginId, passwordText);
-
-                        // 받은 응답을 View에 반영
+                    	final Response response=authApi.login(loginId, passwordText);
+                    	// 받은 응답을 View에 반영
                         viewExecutor.execute(new Runnable() {
                             @Override
                             public void run() {

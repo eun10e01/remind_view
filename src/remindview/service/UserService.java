@@ -49,7 +49,8 @@ public class UserService {
     }
 
     // 로그인-아이디 존재 여부 및 비밀번호 일치 확인 후 User 반환
-    public User login(String loginId, String password) {
+    public User login(String loginId, String password) { 
+    	//여기서 패스워드는 사용자가 입력한, 해싱되지 않은 패스워드
         if (loginId == null || password == null) {
             throw new ServiceException("아이디 또는 비밀번호가 비어 있습니다.");
         }
@@ -58,13 +59,15 @@ public class UserService {
         if (loginUser == null) {
             throw new ServiceException("존재하지 않는 아이디입니다.");
         }
-
-        if (!Objects.equals(loginUser.getPassword(), password)) {
+        //입력받은 패스워드를 해싱한 값과 해당 아이디의 실제 해싱한 패스워드 비교
+        String hashedInput = sha256ToHex.encrypt(password);
+        if (!hashedInput.equals(loginUser.getPassword())) {
             throw new ServiceException("비밀번호가 일치하지 않습니다.");
-        }
+        } 
         
         LoginHistory loginHistory = new LoginHistory(loginUser.getUserId(), LocalDateTime.now(), null);
         loginHistoryRepository.storeLoginTime(loginHistory);
+        
         System.out.println(loginUser.getNickname() + "님, 환영합니다!");
         return loginUser;
     }

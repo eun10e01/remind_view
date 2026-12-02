@@ -59,7 +59,7 @@ public class UserProfilePanel extends JPanel implements UserProfileView {
         profilePanel.add(nicknameLabel);
 
         followButton = new JButton("팔로우");
-        followButton.setBounds(0, 55, 85, 34);
+        followButton.setBounds(0, 55, 140, 34);
         profilePanel.add(followButton);
 
         publicRecordsCountLabel = new JLabel("공개 기록 목록(1)");
@@ -125,14 +125,11 @@ public class UserProfilePanel extends JPanel implements UserProfileView {
     }
 
     @Override
-    public void showFollowState(
-            boolean following) {
+    public void showFollowState(boolean following) {
         if (following) {
             followButton.setText("팔로우 취소");
-            followButton.setBounds(0, 55, 110, 34);
         } else {
             followButton.setText("팔로우");
-            followButton.setBounds(0, 55, 85, 34);
         }
     }
 

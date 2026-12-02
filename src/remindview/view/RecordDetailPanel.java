@@ -56,6 +56,9 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
     private LongConsumer deleteCommentAction;
     
     private JButton backToMainButton;
+    
+    private boolean myRecord;
+    private boolean busy;
 
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm");
@@ -145,11 +148,11 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
         panel_2.add(contentTextArea);
 
         likeButton = new JButton("좋아요");
-        likeButton.setBounds(0, 99, 95, 32);
+        likeButton.setBounds(0, 99, 180, 32);
         panel_2.add(likeButton);
 
         scrapButton = new JButton("스크랩");
-        scrapButton.setBounds(106, 99, 85, 32);
+        scrapButton.setBounds(190, 99, 140, 32);
         panel_2.add(scrapButton);
 
         // 댓글 영역
@@ -191,6 +194,7 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
         backToMainButton.setBounds(32, 500, 100, 34);
         add(backToMainButton);
     }
+    
     @Override
     public void setEditRecordAction(final Runnable action) {
         editButton.addActionListener(new ActionListener() {
@@ -266,6 +270,20 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
 
         editButton.setVisible(myRecord);
         deleteButton.setVisible(myRecord);
+        
+        this.myRecord = myRecord;
+
+        if (myRecord) {
+            likeButton.setToolTipText(
+                    "내 기록에는 좋아요를 누를 수 없습니다.");
+            scrapButton.setToolTipText(
+                    "내 기록은 스크랩할 수 없습니다.");
+        } else {
+            likeButton.setToolTipText(null);
+            scrapButton.setToolTipText(null);
+        }
+
+        updateReactionButtons();
     }
 
     @Override
@@ -433,8 +451,8 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
     public void setBusy(boolean busy) {
         editButton.setEnabled(!busy);
         deleteButton.setEnabled(!busy);
-        likeButton.setEnabled(!busy);
-        scrapButton.setEnabled(!busy);
+        this.busy = busy;
+        updateReactionButtons();
         commentRegisterButton.setEnabled(!busy);
         commentWriteTextArea.setEnabled(!busy);
 
@@ -496,5 +514,12 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
                         action.run();
                     }
                 });
+    }
+    
+    private void updateReactionButtons() {
+        boolean enabled = !busy && !myRecord;
+
+        likeButton.setEnabled(enabled);
+        scrapButton.setEnabled(enabled);
     }
 }

@@ -269,6 +269,13 @@ public class RecordDetailController {
         if (busy || currentRecord == null) {
             return;
         }
+        
+        if (currentRecord.getUserId()
+                == loggedInUserId.getAsLong()) {
+            view.showError(
+                    "내 기록에는 좋아요를 누를 수 없습니다.");
+            return;
+        }
 
         final long recordId = currentRecordId;
         final long userId = loggedInUserId.getAsLong();
@@ -288,6 +295,13 @@ public class RecordDetailController {
 
     private void toggleScrap() {
         if (busy || currentRecord == null) {
+            return;
+        }
+        
+        if (currentRecord.getUserId()
+                == loggedInUserId.getAsLong()) {
+            view.showError(
+                    "내 기록은 스크랩할 수 없습니다.");
             return;
         }
 

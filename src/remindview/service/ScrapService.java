@@ -21,8 +21,17 @@ public class ScrapService {
 	
 	//스크랩 토글(T-스크랩 등록 / F-스크랩 취소)
 	public boolean toggleScrap(long userId, long recordId) {
-		if(recordRepository.findById(recordId).isEmpty()) {
-			throw new ServiceException("존재하지 않는 기록은 스크랩할 수 없습니다.");
+		ContentRecord record =
+		        recordRepository.findById(recordId).orElse(null);
+
+		if (record == null) {
+		    throw new ServiceException(
+		            "존재하지 않는 기록은 스크랩할 수 없습니다.");
+		}
+
+		if (record.getUserId() == userId) {
+		    throw new ServiceException(
+		            "내 기록은 스크랩할 수 없습니다.");
 		}
 		
 		if(scrapRepository.exists(userId, recordId)) {

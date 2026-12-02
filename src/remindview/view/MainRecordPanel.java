@@ -170,7 +170,7 @@ public class MainRecordPanel extends JPanel implements MainRecordView {
             // 현재 ContentRecord에는 작성자 닉네임이 없어 임시로 ID 표시
             JPanel item = createRecordItem(
                     record.getTitle(),
-                    "ID " + record.getUserId(),
+                    record.getAuthorNickname(),
                     date,
                     preview
             );

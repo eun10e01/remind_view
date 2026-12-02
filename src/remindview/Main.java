@@ -287,54 +287,71 @@ public class Main {
                         }
                 );
         
-        //ui-08 컨트롤러
-        NotificationApi notificationApi = new NetworkNotificationApi(client);
+// 기록 상세 화면의 작성자 프로필·메인 이동 연결
+detailControllerHolder[0].setNavigationActions(
+        new LongConsumer() {
+            @Override
+            public void accept(long authorId) {
+                profileControllerHolder[0].open(authorId);
+            }
+        },
 
-        final NotificationController notificationController =
-                new NotificationController(
-                        mainFrame.getNotificationPanel(),
-                        notificationApi,
-                        networkExecutor,
-                        guiExecutor,
+        new Runnable() {
+            @Override
+            public void run() {
+                mainFrame.showMain();
+                mainRecordController.loadRecords();
+            }
+        }
+);
 
-                        new LongSupplier() {
-                            @Override
-                            public long getAsLong() {
-                                return loggedInUserId[0];
-                            }
-                        },
+// UI-08 알림 컨트롤러
+NotificationApi notificationApi =
+        new NetworkNotificationApi(client);
 
-                        new LongConsumer() {
-                            @Override
-                            public void accept(long recordId) {
-                                detailControllerHolder[0]
-                                        .open(recordId);
-                            }
-                        },
+final NotificationController notificationController =
+        new NotificationController(
+                mainFrame.getNotificationPanel(),
+                notificationApi,
+                networkExecutor,
+                guiExecutor,
 
-                        new LongConsumer() {
-                            @Override
-                            public void accept(long senderId) {
-                                profileControllerHolder[0]
-                                        .open(senderId);
-                            }
-                        },
+                new LongSupplier() {
+                    @Override
+                    public long getAsLong() {
+                        return loggedInUserId[0];
+                    }
+                },
 
-                        new Runnable() {
-                            @Override
-                            public void run() {
-                                mainFrame.showNotification();
-                            }
-                        },
+                new LongConsumer() {
+                    @Override
+                    public void accept(long recordId) {
+                        detailControllerHolder[0].open(recordId);
+                    }
+                },
 
-                        new Runnable() {
-                            @Override
-                            public void run() {
-                                mainFrame.showMain();
-                                mainRecordController.loadRecords();
-                            }
-                        }
-                );
+                new LongConsumer() {
+                    @Override
+                    public void accept(long senderId) {
+                        profileControllerHolder[0].open(senderId);
+                    }
+                },
+
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mainFrame.showNotification();
+                    }
+                },
+
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mainFrame.showMain();
+                        mainRecordController.loadRecords();
+                    }
+                }
+        );
         
         
         //패널 이동(UI-03의 글쓰기, 마이페이지, 알림 버튼)

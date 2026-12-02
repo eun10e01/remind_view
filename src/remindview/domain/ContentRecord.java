@@ -12,6 +12,7 @@ public class ContentRecord implements Serializable{
 	private boolean isShared; //공유 여부
 	private LocalDateTime createdAt; //작성 일시
 	private LocalDateTime updatedAt; //수정 일시
+	private String authorNickname;//조회 결과에 포함할 작성자 닉네임
 	
 	
 	//새 게시글 작성 시 사용
@@ -65,6 +66,19 @@ public class ContentRecord implements Serializable{
 		if(content == null || content.isBlank()) {
 			throw new IllegalArgumentException("내용은 비어 있을 수 없습니다.");
 		}
+	}
+	
+	public String getAuthorNickname() {
+	    if (authorNickname == null
+	            || authorNickname.trim().isEmpty()) {
+	        return "알 수 없는 사용자";
+	    }
+
+	    return authorNickname;
+	}
+
+	public void setAuthorNickname(String authorNickname) {
+	    this.authorNickname = authorNickname;
 	}
 	
 	//getter

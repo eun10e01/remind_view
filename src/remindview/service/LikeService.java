@@ -1,6 +1,7 @@
 package remindview.service;
 
 import remindview.domain.Like;
+import remindview.domain.ContentRecord;
 import remindview.repository.LikeRepository;
 import remindview.repository.RecordRepository;
 import remindview.util.ServiceException;
@@ -17,8 +18,17 @@ public class LikeService {
 	
 	//좋아요 토글(T-좋아요 등록 / F-좋아요 취소)
 	public boolean toggleLike(long userId, long recordId) {
-		if(recordRepository.findById(recordId).isEmpty()) {
-			throw new ServiceException("존재하지 않는 기록에는 좋아요를 누를 수 없습니다.");
+		ContentRecord record =
+		        recordRepository.findById(recordId).orElse(null);
+
+		if (record == null) {
+		    throw new ServiceException(
+		            "존재하지 않는 기록에는 좋아요를 누를 수 없습니다.");
+		}
+
+		if (record.getUserId() == userId) {
+		    throw new ServiceException(
+		            "내 기록에는 좋아요를 누를 수 없습니다.");
 		}
 		
 		if(likeRepository.exists(userId, recordId)) {

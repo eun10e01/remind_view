@@ -8,16 +8,26 @@ import remindview.domain.User;
 import remindview.repository.LoginHistoryRepository;
 import remindview.repository.UserRepository;
 import remindview.util.ServiceException;
+import remindview.util.Sha256ToHex;
 import remindview.util.ValidateFormat;
 
 public class UserService {
     // 사용할 레포지터리
     private final UserRepository userRepository;
     private final LoginHistoryRepository loginHistoryRepository;
+    private final Sha256ToHex sha256ToHex;
 
+    public UserService(UserRepository userRepository, LoginHistoryRepository loginHistoryRepository, Sha256ToHex sha256ToHex) {
+        this.userRepository = userRepository;
+        this.loginHistoryRepository = loginHistoryRepository;
+        this.sha256ToHex = sha256ToHex;
+    }
+    
+    //기존 UserService 생성자만 쓰는 곳에 오류 나지 않도록
     public UserService(UserRepository userRepository, LoginHistoryRepository loginHistoryRepository) {
         this.userRepository = userRepository;
         this.loginHistoryRepository = loginHistoryRepository;
+        this.sha256ToHex = new Sha256ToHex();
     }
 
     // 회원가입-입력 형식 검증 + 아이디 중복 확인 후 저장
@@ -32,8 +42,10 @@ public class UserService {
         if (Boolean.TRUE.equals(userRepository.existsByLoginId(user.getLoginId()))) {
             throw new ServiceException("중복된 아이디입니다.");
         }
-
-        userRepository.storeUser(user);
+        
+        String hashedPassword = sha256ToHex.encrypt(user.getPassword());
+        User newUser = new User(user.getUserId(), user.getLoginId(), hashedPassword, user.getNickname());
+        userRepository.storeUser(newUser);
     }
 
     // 로그인-아이디 존재 여부 및 비밀번호 일치 확인 후 User 반환

@@ -79,6 +79,19 @@ public class RequestRouter {
                 case Command.LOGOUT:
                     userService.logout(getLong(request, "userId"));
                     return Response.ok("로그아웃되었습니다.", null);
+                    
+                case Command.GET_USER: {
+                    User user = userService.getUser(
+                            getLong(request, "userId"));
+
+                    User safeUser = new User(
+                            user.getUserId(),
+                            user.getLoginId(),
+                            null,
+                            user.getNickname());
+
+                    return Response.ok(safeUser);
+                }
 
                 // ===== 기록 =====
                 case Command.CREATE_RECORD:

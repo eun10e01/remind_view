@@ -23,8 +23,13 @@ import java.util.Optional;
  */
 public class CommentDao implements CommentRepository {
 
-    private static final String SELECT_COLUMNS =
-            "SELECT comment_id, record_id, user_id, content, created_at, updated_at FROM comments ";
+	private static final String SELECT_COLUMNS =
+	        "SELECT comment_id, record_id, user_id, "
+	        + "content, created_at, updated_at, "
+	        + "(SELECT u.nickname FROM users u "
+	        + "WHERE u.user_id = comments.user_id) "
+	        + "AS author_nickname "
+	        + "FROM comments ";
 
     /** 댓글 1개 조회. 없으면 Optional.empty() */
     @Override
@@ -112,14 +117,21 @@ public class CommentDao implements CommentRepository {
     }
 
     /** ResultSet의 현재 행 → Comment (DB 조회용 생성자 사용) */
-    private Comment mapRow(ResultSet rs) throws SQLException {
-        return new Comment(
+    private Comment mapRow(ResultSet rs)
+            throws SQLException {
+
+        Comment comment = new Comment(
                 rs.getLong("comment_id"),
                 rs.getLong("record_id"),
                 rs.getLong("user_id"),
                 rs.getString("content"),
                 toLocalDateTime(rs.getTimestamp("created_at")),
                 toLocalDateTime(rs.getTimestamp("updated_at")));
+
+        comment.setAuthorNickname(
+                rs.getString("author_nickname"));
+
+        return comment;
     }
 
     private LocalDateTime toLocalDateTime(Timestamp ts) {

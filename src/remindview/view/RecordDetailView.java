@@ -31,4 +31,8 @@ public interface RecordDetailView {
     void setBusy(boolean busy);
     void showMessage(String message);
     void showError(String message);
+    
+    void setAuthorAction(Runnable action);
+
+    void setBackAction(Runnable action);
 }

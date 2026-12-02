@@ -10,6 +10,7 @@ public class Comment implements Serializable{
 	private String content; //댓글 내용
 	private LocalDateTime createdAt; //작성 일시
 	private LocalDateTime updatedAt; //수정 일시
+	private String authorNickname;//조회 결과에 포함할 작성자 닉네임
 	
 	//새 댓글 작성 시 사용
 	public Comment(long recordId, long userId, String content) {
@@ -47,6 +48,19 @@ public class Comment implements Serializable{
 		if(content == null || content.isBlank()) {
 			throw new IllegalArgumentException("댓글 내용은 비어 있을 수 없습니다.");
 		}
+	}
+	
+	public String getAuthorNickname() {
+	    if (authorNickname == null
+	            || authorNickname.trim().isEmpty()) {
+	        return "알 수 없는 사용자";
+	    }
+
+	    return authorNickname;
+	}
+
+	public void setAuthorNickname(String authorNickname) {
+	    this.authorNickname = authorNickname;
 	}
 	
 	//getter

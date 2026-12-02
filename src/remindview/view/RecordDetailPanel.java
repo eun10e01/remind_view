@@ -25,6 +25,9 @@ import javax.swing.JOptionPane;
 
 import remindview.domain.Comment;
 import remindview.domain.ContentRecord;
+import java.awt.Cursor;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class RecordDetailPanel extends JPanel implements RecordDetailView {
 
@@ -51,6 +54,8 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
 
     private LongConsumer editCommentAction;
     private LongConsumer deleteCommentAction;
+    
+    private JButton backToMainButton;
 
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm");
@@ -61,7 +66,7 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
 
         // 상세 화면 전체를 스크롤
         JScrollPane detailScrollPane = new JScrollPane();
-        detailScrollPane.setBounds(0, 0, 700, 550);
+        detailScrollPane.setBounds(0, 0, 700, 490);
         detailScrollPane.setBorder(null);
         detailScrollPane.setHorizontalScrollBarPolicy(
                 ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -181,6 +186,10 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
         commentRegisterButton = new JButton("등록");
         commentRegisterButton.setBounds(547, 5, 67, 32);
         commentInputPanel.add(commentRegisterButton);
+        
+        backToMainButton = new JButton("메인으로");
+        backToMainButton.setBounds(32, 500, 100, 34);
+        add(backToMainButton);
     }
     @Override
     public void setEditRecordAction(final Runnable action) {
@@ -250,7 +259,7 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
             ContentRecord record, boolean myRecord) {
         recordTitleLabel.setText(record.getTitle());
         authorNameLabel.setText(
-                "사용자 #" + record.getUserId());
+                record.getAuthorNickname());
         youtubeUrlLabel.setText(record.getYoutubeUrl());
         contentTextArea.setText(record.getContent());
         contentTextArea.setCaretPosition(0);
@@ -282,7 +291,7 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
                     new Dimension(Integer.MAX_VALUE, 76));
 
             JLabel userLabel = new JLabel(
-                    "사용자 #" + comment.getUserId());
+                    comment.getAuthorNickname());
             userLabel.setBounds(0, 5, 85, 20);
             commentItemPanel.add(userLabel);
 
@@ -440,7 +449,10 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
                 }
             }
         }
+        
+        backToMainButton.setEnabled(!busy);
     }
+    
 
     @Override
     public void showMessage(String message) {
@@ -454,5 +466,35 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
         JOptionPane.showMessageDialog(
                 this, message, "오류",
                 JOptionPane.ERROR_MESSAGE);
+    }
+    
+    @Override
+    public void setAuthorAction(final Runnable action) {
+        authorNameLabel.setCursor(
+                Cursor.getPredefinedCursor(
+                        Cursor.HAND_CURSOR));
+
+        authorNameLabel.setToolTipText(
+                "작성자 프로필 보기");
+
+        authorNameLabel.addMouseListener(
+                new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent event) {
+                        action.run();
+                    }
+                });
+    }
+
+    @Override
+    public void setBackAction(final Runnable action) {
+        backToMainButton.addActionListener(
+                new ActionListener() {
+                    @Override
+                    public void actionPerformed(
+                            ActionEvent event) {
+                        action.run();
+                    }
+                });
     }
 }

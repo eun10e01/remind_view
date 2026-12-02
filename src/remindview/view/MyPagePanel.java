@@ -314,9 +314,7 @@ public class MyPagePanel extends JPanel implements MyPageView{
             item.add(titleLabel);
 
             JLabel authorLabel =
-                    new JLabel(
-                            "작성자 ID "
-                            + record.getUserId());
+                    new JLabel(record.getAuthorNickname());
             authorLabel.setBounds(
                     16, 40, 150, 20);
             item.add(authorLabel);

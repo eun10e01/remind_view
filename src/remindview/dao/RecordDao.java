@@ -24,9 +24,13 @@ import java.util.Optional;
  */
 public class RecordDao implements RecordRepository {
 
-    private static final String SELECT_COLUMNS =
-            "SELECT record_id, user_id, youtube_url, title, content, is_shared, created_at, updated_at "
-            + "FROM content_records ";
+	private static final String SELECT_COLUMNS =
+	        "SELECT record_id, user_id, youtube_url, "
+	        + "title, content, is_shared, created_at, updated_at, "
+	        + "(SELECT u.nickname FROM users u "
+	        + "WHERE u.user_id = content_records.user_id) "
+	        + "AS author_nickname "
+	        + "FROM content_records ";
 
     /** 기록 1개 조회. 없으면 Optional.empty() */
     @Override
@@ -161,8 +165,10 @@ public class RecordDao implements RecordRepository {
     }
 
     /** DB 한 줄 → ContentRecord (DB 조회용 생성자 사용) */
-    private static ContentRecord mapRow(ResultSet rs) throws SQLException {
-        return new ContentRecord(
+    private static ContentRecord mapRow(ResultSet rs)
+            throws SQLException {
+
+        ContentRecord record = new ContentRecord(
                 rs.getLong("record_id"),
                 rs.getLong("user_id"),
                 rs.getString("youtube_url"),
@@ -171,6 +177,11 @@ public class RecordDao implements RecordRepository {
                 rs.getBoolean("is_shared"),
                 toLocalDateTime(rs.getTimestamp("created_at")),
                 toLocalDateTime(rs.getTimestamp("updated_at")));
+
+        record.setAuthorNickname(
+                rs.getString("author_nickname"));
+
+        return record;
     }
 
     private static LocalDateTime toLocalDateTime(Timestamp ts) {

@@ -284,6 +284,24 @@ public class Main {
                         }
                 );
         
+        detailControllerHolder[0].setNavigationActions(
+                new LongConsumer() {
+                    @Override
+                    public void accept(long authorId) {
+                        profileControllerHolder[0]
+                                .open(authorId);
+                    }
+                },
+
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mainFrame.showMain();
+                        mainRecordController.loadRecords();
+                    }
+                }
+        );
+        
         
         //패널 이동(UI-03의 글쓰기, 마이페이지, 알림 버튼)
         mainFrame.getMainRecordPanel().setWriteAction(

@@ -501,4 +501,36 @@ public class RecordDetailController {
         busy = value;
         view.setBusy(value);
     }
+    
+    public void setNavigationActions(
+            final LongConsumer openUserProfile,
+            final Runnable goMain) {
+
+        view.setAuthorAction(new Runnable() {
+            @Override
+            public void run() {
+                if (busy || currentRecord == null) {
+                    return;
+                }
+
+                openUserProfile.accept(
+                        currentRecord.getUserId());
+            }
+        });
+
+        view.setBackAction(new Runnable() {
+            @Override
+            public void run() {
+                if (busy) {
+                    return;
+                }
+
+                currentRecordId = 0;
+                currentRecord = null;
+                currentComments = new ArrayList<Comment>();
+
+                goMain.run();
+            }
+        });
+    }
 }

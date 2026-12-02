@@ -20,6 +20,8 @@ public class RecordDetailConsoleView implements RecordDetailView {
     private Runnable addCommentAction;
     private LongConsumer editCommentAction;
     private LongConsumer deleteCommentAction;
+    private Runnable authorAction;
+    private Runnable backAction;
 
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm");
@@ -56,6 +58,8 @@ public class RecordDetailConsoleView implements RecordDetailView {
             System.out.println("6. 내 댓글 삭제");
             System.out.println("7. 내 기록 수정");
             System.out.println("8. 내 기록 삭제");
+            System.out.println("9. 작성자 프로필 보기");
+            System.out.println("10. 메인으로");
             System.out.println("0. 종료");
             System.out.print("선택: ");
 
@@ -104,6 +108,24 @@ public class RecordDetailConsoleView implements RecordDetailView {
 
                 case "8":
                     deleteRecordAction.run();
+                    break;
+                    
+                case "9":
+                    if (authorAction != null) {
+                        authorAction.run();
+                    } else {
+                        showMessage(
+                                "콘솔 테스트에는 프로필 화면 이동이 연결되지 않았습니다.");
+                    }
+                    break;
+
+                case "10":
+                    if (backAction != null) {
+                        backAction.run();
+                    } else {
+                        showMessage(
+                                "콘솔 테스트에는 메인 화면 이동이 연결되지 않았습니다.");
+                    }
                     break;
 
                 case "0":
@@ -175,7 +197,8 @@ public class RecordDetailConsoleView implements RecordDetailView {
         System.out.println("----- 기록 상세 -----");
         System.out.println("기록 ID: " + record.getRecordId());
         System.out.println("제목: " + record.getTitle());
-        System.out.println("작성자 ID: " + record.getUserId());
+        System.out.println(
+                "작성자: " + record.getAuthorNickname());
         System.out.println("YouTube URL: "
                 + record.getYoutubeUrl());
         System.out.println("내용: " + record.getContent());
@@ -209,7 +232,7 @@ public class RecordDetailConsoleView implements RecordDetailView {
             System.out.println(
                     "댓글 ID: " + comment.getCommentId());
             System.out.println(
-                    "작성자 ID: " + comment.getUserId());
+                    "작성자: " + comment.getAuthorNickname());
             System.out.println(
                     "내용: " + comment.getContent());
 
@@ -307,5 +330,15 @@ public class RecordDetailConsoleView implements RecordDetailView {
     @Override
     public void showError(String message) {
         System.out.println("[오류] " + message);
+    }
+    
+    @Override
+    public void setAuthorAction(Runnable action) {
+        authorAction = action;
+    }
+
+    @Override
+    public void setBackAction(Runnable action) {
+        backAction = action;
     }
 }

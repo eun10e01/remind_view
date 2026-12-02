@@ -1,6 +1,22 @@
 package remindview;
 
 import java.io.IOException;
+import java.util.function.LongConsumer;
+import java.util.function.LongSupplier;
+
+import remindview.controller.FollowApi;
+import remindview.controller.NetworkFollowApi;
+import remindview.controller.UserApi;
+import remindview.controller.UserProfileController;
+import remindview.controller.NetworkUserApi;
+import remindview.controller.MyPageController;
+
+import remindview.controller.CommentApi;
+import remindview.controller.NetworkCommentApi;
+import remindview.controller.ReactionApi;
+import remindview.controller.NetworkReactionApi;
+import remindview.controller.RecordDetailController;
+
 import remindview.controller.MainRecordController;
 import remindview.controller.RecordApi;
 import remindview.controller.NetworkRecordApi;
@@ -20,6 +36,9 @@ import remindview.controller.NetworkAuthApi;
 import remindview.controller.SignupController;
 import remindview.protocol.Response;
 import remindview.view.MainFrame;
+import remindview.controller.RecordFormController;
+import remindview.domain.User;
+import java.util.function.LongSupplier;
 
 public class Main {
 
@@ -81,26 +100,216 @@ public class Main {
         new AuthController(mainFrame);
         RecordApi recordApi = new NetworkRecordApi(client);
         
-        //메인기록용 통신 객체 및 컨트롤러 생성
-        MainRecordController mainRecordController = new MainRecordController(mainFrame.getMainRecordPanel(),recordApi,networkExecutor,guiExecutor, recordId -> mainFrame.showRecordDetail());
+        //
+        final long[] loggedInUserId = {0L};
+        final RecordDetailController[] detailControllerHolder = new RecordDetailController[1];
+        
+        //ui-03 메인기록용 통신 객체 및 컨트롤러 생성
+        MainRecordController mainRecordController = new MainRecordController(mainFrame.getMainRecordPanel(),recordApi,networkExecutor,guiExecutor, new LongConsumer() {
+            @Override
+            public void accept(long recordId) {
+                detailControllerHolder[0].open(recordId);
+            }
+        });
+        
+        //ui-04 기록 작성 및 수정 컨트롤러
+        RecordFormController recordFormController = new RecordFormController(mainFrame.getRecordFormPanel(),recordApi,networkExecutor,guiExecutor,
+                new LongSupplier() {
+                    @Override
+                    public long getAsLong() {
+                        return loggedInUserId[0];
+                    }
+                },
+
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mainFrame.showRecordForm();
+                    }
+                },
+                //저장 후 메인 화면으로 이동 및 기록 갱신
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mainFrame.showMain();
+                        mainRecordController.loadRecords();
+                    }
+                },
+                //작성 혹은 수정 취소 시 메인 화면으로 이동
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mainFrame.showMain();
+                    }
+                }
+        );
+        
+        CommentApi commentApi =new NetworkCommentApi(client);
+
+        ReactionApi reactionApi =new NetworkReactionApi(client);
+        
+        //ui-05 기록 상세 컨트롤러
+        detailControllerHolder[0] = new RecordDetailController(
+                        mainFrame.getRecordDetailPanel(),
+                        recordApi,
+                        commentApi,
+                        reactionApi,
+                        networkExecutor,
+                        guiExecutor,
+
+                        new LongSupplier() {
+                            @Override
+                            public long getAsLong() {
+                                return loggedInUserId[0];
+                            }
+                        },
+
+                        new LongConsumer() {
+                            @Override
+                            public void accept(long recordId) {
+                                recordFormController.beginEdit(
+                                        recordId);
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showRecordDetail();
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showMain();
+                                mainRecordController.loadRecords();
+                            }
+                        }
+                );
+        
+        FollowApi followApi =new NetworkFollowApi(client);
+
+        UserApi userApi =new NetworkUserApi(client);
+        
+        final UserProfileController[] profileControllerHolder = new UserProfileController[1];
+        //ui-06 마이페이지 컨트롤러
+        final MyPageController myPageController = new MyPageController(
+                        mainFrame.getMyPagePanel(),
+                        recordApi,
+                        reactionApi,
+                        followApi,
+                        userApi,
+                        networkExecutor,
+                        guiExecutor,
+
+                        new LongSupplier() {
+                            @Override
+                            public long getAsLong() {
+                                return loggedInUserId[0];
+                            }
+                        },
+
+                        new LongConsumer() {
+                            @Override
+                            public void accept(
+                                    long recordId) {
+                                detailControllerHolder[0]
+                                        .open(recordId);
+                            }
+                        },
+
+                        new LongConsumer() {
+                            @Override
+                            public void accept(long userId) {
+                                profileControllerHolder[0].open(userId);
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showMyPage();
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showMain();
+                                mainRecordController.loadRecords();
+                            }
+                        }
+                );
+        
+        //ui-07 사용자 프로필 컨트롤러
+        profileControllerHolder[0] =
+                new UserProfileController(
+                        mainFrame.getUserProfilePanel(),
+                        userApi,
+                        recordApi,
+                        followApi,
+                        networkExecutor,
+                        guiExecutor,
+
+                        new LongSupplier() {
+                            @Override
+                            public long getAsLong() {
+                                return loggedInUserId[0];
+                            }
+                        },
+
+                        new LongConsumer() {
+                            @Override
+                            public void accept(
+                                    long recordId) {
+                                detailControllerHolder[0]
+                                        .open(recordId);
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showUserProfile();
+                            }
+                        },
+
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                mainFrame.showMain();
+                                mainRecordController.loadRecords();
+                            }
+                        }
+                );
+        
         
         //패널 이동(UI-03의 글쓰기, 마이페이지, 알림 버튼)
         mainFrame.getMainRecordPanel().setWriteAction(
-                () -> mainFrame.showRecordForm());
+                recordFormController::beginCreate);
         mainFrame.getMainRecordPanel().setMyPageAction(
-                () -> mainFrame.showMyPage());
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        myPageController.open();
+                    }
+                });
         mainFrame.getMainRecordPanel().setNotificationAction(
                 () -> mainFrame.showNotification());
         
         
         // 로그인 버튼 -> 로그인 요청
         new LoginController(mainFrame.getLoginPanel(),authApi,networkExecutor,guiExecutor,new Consumer<Response>() {
-                    @Override
-                    public void accept(Response response) {
-                    	  mainFrame.showMain();
-                    	  mainRecordController.loadRecords();
-                    }
-                }
+        	@Override
+        	public void accept(Response response) {
+        	    User user = (User) response.getData();
+        	    loggedInUserId[0] = user.getUserId();
+
+        	    mainFrame.showMain();
+        	    mainRecordController.loadRecords();
+        	}
+          }
         );
 
         // 가입하기 버튼 -> 회원가입 요청

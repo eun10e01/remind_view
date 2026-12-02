@@ -111,4 +111,19 @@ public class MainFrame extends JFrame {
         return mainRecordPanel;
     }
     
+    public RecordFormPanel getRecordFormPanel() {
+    	return recordFormPanel;
+    }
+    
+    public RecordDetailPanel getRecordDetailPanel() {
+        return recordDetailPanel;
+    }
+    
+    public MyPagePanel getMyPagePanel() {
+        return myPagePanel;
+    }
+    
+    public UserProfilePanel getUserProfilePanel() {
+        return userProfilePanel;
+    }
 }

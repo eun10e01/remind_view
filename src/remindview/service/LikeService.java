@@ -37,4 +37,9 @@ public class LikeService {
 	public int getLikeCount(long recordId) {
 		return likeRepository.countByRecordId(recordId);
 	}
+	
+	//좋아요를 눌렀는지 조회
+	public boolean isLiked(long userId, long recordId) {
+	    return likeRepository.exists(userId, recordId);
+	}
 }

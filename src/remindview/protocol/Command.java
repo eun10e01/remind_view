@@ -27,6 +27,9 @@ public final class Command {
 
     //로그아웃. params: userId
     public static final String LOGOUT = "LOGOUT";
+    
+    /** 사용자 정보. params: userId → data: User (비밀번호 제외) */
+    public static final String GET_USER = "GET_USER";
 
     //기록
 
@@ -41,12 +44,18 @@ public final class Command {
     
     /** 공개 기록 검색. params: keyword → data: List<ContentRecord> */
     public static final String SEARCH_SHARED_RECORDS = "SEARCH_SHARED_RECORDS";
+    
+    /** 내 기록 목록. params: userId → data: List<ContentRecord> */
+    public static final String GET_MY_RECORDS = "GET_MY_RECORDS";
 
     //기록 수정(작성자만). params: recordId, userId(로그인한 회원), youtubeUrl, title, content, isShared
     public static final String UPDATE_RECORD = "UPDATE_RECORD";
 
     //기록 삭제(작성자만). params: recordId, userId(로그인한 회원)
     public static final String DELETE_RECORD = "DELETE_RECORD";
+    
+    /** 사용자 공개 기록. params: userId → data: List<ContentRecord> */
+    public static final String GET_USER_SHARED_RECORDS = "GET_USER_SHARED_RECORDS";
 
     //댓글
 
@@ -69,6 +78,9 @@ public final class Command {
 
     //좋아요 개수. params: recordId → data: Integer
     public static final String GET_LIKE_COUNT = "GET_LIKE_COUNT";
+    
+    /** 좋아요 여부. params: userId, recordId → data: Boolean */
+    public static final String IS_LIKED = "IS_LIKED";
 
     //스크랩
 

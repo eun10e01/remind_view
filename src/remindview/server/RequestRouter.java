@@ -79,8 +79,21 @@ public class RequestRouter {
                 case Command.LOGOUT:
                     userService.logout(getLong(request, "userId"));
                     return Response.ok("로그아웃되었습니다.", null);
+                    
+                case Command.GET_USER: {
+                    User user = userService.getUser(
+                            getLong(request, "userId"));
 
-                //기록
+                    User safeUser = new User(
+                            user.getUserId(),
+                            user.getLoginId(),
+                            null,
+                            user.getNickname());
+
+                    return Response.ok(safeUser);
+                }
+
+                // ===== 기록 =====
                 case Command.CREATE_RECORD:
                     recordService.createRecord(
                             getLong(request, "userId"),
@@ -100,6 +113,11 @@ public class RequestRouter {
                     return Response.ok(new ArrayList<>(
                             recordService.searchSharedRecords(request.getString("keyword"))));
                     
+                case Command.GET_MY_RECORDS:
+                    return Response.ok(new ArrayList<>(
+                            recordService.getMyRecords(
+                                    getLong(request, "userId"))));
+                    
                 case Command.UPDATE_RECORD:
                     recordService.updateRecord(
                             getLong(request, "recordId"),
@@ -115,6 +133,11 @@ public class RequestRouter {
                             getLong(request, "recordId"),
                             getLong(request, "userId"));
                     return Response.ok("기록이 삭제되었습니다.", null);
+                    
+                case Command.GET_USER_SHARED_RECORDS:
+                    return Response.ok(new ArrayList<>(
+                            recordService.getUserSharedRecords(
+                                    getLong(request, "userId"))));
 
                 //댓글
                 case Command.ADD_COMMENT: {
@@ -162,7 +185,11 @@ public class RequestRouter {
                 case Command.GET_LIKE_COUNT:
                     return Response.ok(likeService.getLikeCount(getLong(request, "recordId")));
 
-                //스크랩
+                    
+                case Command.IS_LIKED:
+                    return Response.ok(likeService.isLiked( getLong(request, "userId"), getLong(request, "recordId")));
+
+                // ===== 스크랩 =====
                 case Command.TOGGLE_SCRAP: {
                     boolean scrapped = scrapService.toggleScrap(
                             getLong(request, "userId"),

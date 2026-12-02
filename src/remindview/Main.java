@@ -1,6 +1,9 @@
 package remindview;
 
 import java.io.IOException;
+import remindview.controller.NotificationApi;
+import remindview.controller.NetworkNotificationApi;
+import remindview.controller.NotificationController;
 import java.util.function.LongConsumer;
 import java.util.function.LongSupplier;
 
@@ -284,12 +287,60 @@ public class Main {
                         }
                 );
         
-        detailControllerHolder[0].setNavigationActions(
+// 기록 상세 화면의 작성자 프로필·메인 이동 연결
+detailControllerHolder[0].setNavigationActions(
+        new LongConsumer() {
+            @Override
+            public void accept(long authorId) {
+                profileControllerHolder[0].open(authorId);
+            }
+        },
+
+        new Runnable() {
+            @Override
+            public void run() {
+                mainFrame.showMain();
+                mainRecordController.loadRecords();
+            }
+        }
+);
+
+// UI-08 알림 컨트롤러
+NotificationApi notificationApi =
+        new NetworkNotificationApi(client);
+
+final NotificationController notificationController =
+        new NotificationController(
+                mainFrame.getNotificationPanel(),
+                notificationApi,
+                networkExecutor,
+                guiExecutor,
+
+                new LongSupplier() {
+                    @Override
+                    public long getAsLong() {
+                        return loggedInUserId[0];
+                    }
+                },
+
                 new LongConsumer() {
                     @Override
-                    public void accept(long authorId) {
-                        profileControllerHolder[0]
-                                .open(authorId);
+                    public void accept(long recordId) {
+                        detailControllerHolder[0].open(recordId);
+                    }
+                },
+
+                new LongConsumer() {
+                    @Override
+                    public void accept(long senderId) {
+                        profileControllerHolder[0].open(senderId);
+                    }
+                },
+
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        mainFrame.showNotification();
                     }
                 },
 
@@ -314,7 +365,12 @@ public class Main {
                     }
                 });
         mainFrame.getMainRecordPanel().setNotificationAction(
-                () -> mainFrame.showNotification());
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        notificationController.open();
+                    }
+                });
         
         
         // 로그인 버튼 -> 로그인 요청

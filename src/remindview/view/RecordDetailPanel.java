@@ -78,7 +78,7 @@ public class RecordDetailPanel extends JPanel implements RecordDetailView {
         detailContentPanel.setBackground(Color.WHITE);
         detailScrollPane.setViewportView(detailContentPanel);
 
-        JPanel panel = new JPanel();
+        this.panel = new JPanel();
         panel.setLayout(null);
         panel.setBackground(Color.WHITE);
         panel.setAlignmentX(Component.LEFT_ALIGNMENT);

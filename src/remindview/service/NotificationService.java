@@ -21,8 +21,7 @@ public class NotificationService {
             throw new ServiceException("팔로우 또는 댓글 알림을 생성해주세요.");
         }
 
-        Notification notification = new Notification(
-                notificationId, receiverId, senderId, message, false);
+        Notification notification = new Notification(notificationId, receiverId, senderId, message, false);
         notificationRepository.notify(notification);
     }
     

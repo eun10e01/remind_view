@@ -28,7 +28,6 @@ public class FollowNService extends NotificationService {
     // receiver 화면으로 이동 (알림 읽음 처리 후 대상 수신자 Id 반환) 
     public long moveToReceiverView(long notificationId) {
         Notification notification = readAndNavigate(notificationId);
-        notificationRepository.changeIsRead(notification);
-        return notification.getReceiverId();
+        return notification.getSenderId();
     }
 }

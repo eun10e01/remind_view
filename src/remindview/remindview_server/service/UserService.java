@@ -2,9 +2,7 @@ package remindview.remindview_server.service;
 
 import java.time.LocalDateTime;
 
-import remindview.remindview_common.domain.LoginHistory;
 import remindview.remindview_common.domain.User;
-import remindview.remindview_server.repository.LoginHistoryRepository;
 import remindview.remindview_server.repository.UserRepository;
 import remindview.remindview_server.util.ServiceException;
 import remindview.remindview_server.util.Sha256ToHex;
@@ -13,19 +11,16 @@ import remindview.remindview_server.util.ValidateFormat;
 public class UserService {
     // 사용할 레포지터리
     private final UserRepository userRepository;
-    private final LoginHistoryRepository loginHistoryRepository;
     private final Sha256ToHex sha256ToHex;
 
-    public UserService(UserRepository userRepository, LoginHistoryRepository loginHistoryRepository, Sha256ToHex sha256ToHex) {
+    public UserService(UserRepository userRepository, Sha256ToHex sha256ToHex) {
         this.userRepository = userRepository;
-        this.loginHistoryRepository = loginHistoryRepository;
         this.sha256ToHex = sha256ToHex;
     }
     
     //기존 UserService 생성자만 쓰는 곳에 오류 나지 않도록
-    public UserService(UserRepository userRepository, LoginHistoryRepository loginHistoryRepository) {
+    public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.loginHistoryRepository = loginHistoryRepository;
         this.sha256ToHex = new Sha256ToHex();
     }
 
@@ -67,9 +62,6 @@ public class UserService {
             throw new ServiceException("비밀번호가 일치하지 않습니다.");
         } 
         
-        LoginHistory loginHistory = new LoginHistory(loginUser.getUserId(), LocalDateTime.now(), null);
-        loginHistoryRepository.storeLoginTime(loginHistory);
-        
         System.out.println(loginUser.getNickname() + "님, 환영합니다!");
         
         return loginUser;
@@ -81,8 +73,6 @@ public class UserService {
             throw new ServiceException("유효하지 않은 userId입니다: " + userId);
         }
         
-        LoginHistory loginHistory = new LoginHistory(userId, null, LocalDateTime.now());
-        loginHistoryRepository.storeLoginTime(loginHistory);
         System.out.println("로그아웃되었습니다.");
     }
     

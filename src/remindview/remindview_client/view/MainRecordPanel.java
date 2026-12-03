@@ -154,7 +154,6 @@ public class MainRecordPanel extends JPanel implements MainRecordView {
             String content = record.getContent();
             String preview = content == null ? "" : content.substring(0, Math.min(content.length(), 50));
 
-            // 현재 ContentRecord에는 작성자 닉네임이 없어 임시로 ID 표시
             JPanel item = createRecordItem(record.getTitle(), record.getAuthorNickname(), date, preview);
 
             MouseAdapter openDetail = new MouseAdapter() {

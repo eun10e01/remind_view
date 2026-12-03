@@ -3,7 +3,6 @@ package remindview.remindview_server.server;
 import remindview.remindview_server.dao.CommentDao;
 import remindview.remindview_server.dao.FollowDao;
 import remindview.remindview_server.dao.LikeDao;
-import remindview.remindview_server.dao.LoginHistoryDao;
 import remindview.remindview_server.dao.NotificationDao;
 import remindview.remindview_server.dao.RecordDao;
 import remindview.remindview_server.dao.ScrapDao;
@@ -36,7 +35,6 @@ public class ServerMain {
     public static void main(String[] args) throws IOException {
         //Dao (DB 접근)
         UserDao userDao = new UserDao();
-        LoginHistoryDao loginHistoryDao = new LoginHistoryDao();
         RecordDao recordDao = new RecordDao();
         CommentDao commentDao = new CommentDao();
         LikeDao likeDao = new LikeDao();
@@ -45,7 +43,7 @@ public class ServerMain {
         NotificationDao notificationDao = new NotificationDao();
 
         //Service (기능 처리)
-        UserService userService = new UserService(userDao, loginHistoryDao);
+        UserService userService = new UserService(userDao);
         RecordService recordService = new RecordService(recordDao, commentDao, likeDao, scrapDao);
         CommentService commentService = new CommentService(commentDao, recordDao);
         LikeService likeService = new LikeService(likeDao, recordDao);

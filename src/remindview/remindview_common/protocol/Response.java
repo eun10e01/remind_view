@@ -2,6 +2,7 @@ package remindview.remindview_common.protocol;
 
 import java.io.Serializable;
 
+//서버 → 클라이언트 응답. success, message, data로 이루어진다
 public class Response implements Serializable {
     private static final long serialVersionUID = 1L;
 

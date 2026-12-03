@@ -10,15 +10,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/**
- * LikeRepository의 JDBC 구현. likes 테이블에 SQL을 실행한다.
- * (user_id, record_id)가 기본키라서 같은 회원이 같은 기록에 좋아요를 두 번 저장할 수 없다.
- */
+//likes 테이블 JDBC 구현. (user_id, record_id)가 기본키라 중복 좋아요가 안 된다
 public class LikeDao implements LikeRepository {
-    /**
-     * 좋아요 등록. created_at은 DB가 채운다.
-     * 이미 좋아요가 있는 경우(연타 등)는 오류 없이 그대로 둔다.
-     */
+    //좋아요 등록
     @Override
     public void save(Like like) {
         String sql = "INSERT INTO likes (user_id, record_id) VALUES (?, ?)";
@@ -30,14 +24,14 @@ public class LikeDao implements LikeRepository {
         }
         catch (SQLException e) {
             if (DaoException.isDuplicate(e)) {
-                return; // 이미 좋아요를 누른 상태
+                return; //이미 좋아요를 누른 상태
             }
             
             throw new DaoException("좋아요 저장 실패", e);
         }
     }
 
-    /** 좋아요 취소 */
+    //좋아요 취소
     @Override
     public void delete(long userId, long recordId) {
         String sql = "DELETE FROM likes WHERE user_id = ? AND record_id = ?";
@@ -52,7 +46,7 @@ public class LikeDao implements LikeRepository {
         }
     }
 
-    /** 이 회원이 이 기록에 좋아요를 눌렀는지 */
+    //이 회원이 이 기록에 좋아요를 눌렀는지
     @Override
     public boolean exists(long userId, long recordId) {
         String sql = "SELECT 1 FROM likes WHERE user_id = ? AND record_id = ?";
@@ -70,7 +64,7 @@ public class LikeDao implements LikeRepository {
         }
     }
 
-    /** 기록의 좋아요 개수 */
+    //기록의 좋아요 개수
     @Override
     public int countByRecordId(long recordId) {
         String sql = "SELECT COUNT(*) FROM likes WHERE record_id = ?";
@@ -87,7 +81,7 @@ public class LikeDao implements LikeRepository {
         }
     }
 
-    /** 기록에 달린 좋아요 전부 삭제 */
+    //기록에 달린 좋아요 전부 삭제
     @Override
     public void deleteByRecordId(long recordId) {
         String sql = "DELETE FROM likes WHERE record_id = ?";

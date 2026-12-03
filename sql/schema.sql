@@ -85,15 +85,3 @@ CREATE TABLE IF NOT EXISTS notifications (
     CONSTRAINT fk_notif_sender   FOREIGN KEY (sender_id)   REFERENCES users (user_id)            ON DELETE CASCADE,
     CONSTRAINT fk_notif_record   FOREIGN KEY (record_id)   REFERENCES content_records (record_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS login_history (
-    history_id BIGINT      NOT NULL AUTO_INCREMENT,
-    user_id    BIGINT      NULL,
-    login_id   VARCHAR(30) NOT NULL,
-    type       ENUM('LOGIN','LOGOUT','LOGIN_FAIL') NOT NULL,
-    client_ip  VARCHAR(45) NULL,
-    created_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (history_id),
-    KEY idx_history_user (user_id),
-    CONSTRAINT fk_history_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -14,15 +14,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ScrapRepository의 JDBC 구현. scraps 테이블에 SQL을 실행한다.
- * (user_id, record_id)가 기본키라서 같은 회원이 같은 기록을 두 번 스크랩할 수 없다.
- */
+//scraps 테이블 JDBC 구현. (user_id, record_id)가 기본키라 중복 스크랩이 안 된다
 public class ScrapDao implements ScrapRepository {
-    /**
-     * 스크랩 등록. created_at은 DB가 채운다.
-     * 이미 스크랩한 경우(연타 등)는 오류 없이 그대로 둔다.
-     */
+    //스크랩 등록
     @Override
     public void save(Scrap scrap) {
         String sql = "INSERT INTO scraps (user_id, record_id) VALUES (?, ?)";
@@ -34,14 +28,14 @@ public class ScrapDao implements ScrapRepository {
         }
         catch (SQLException e) {
             if (DaoException.isDuplicate(e)) {
-                return; // 이미 스크랩한 상태
+                return; //이미 스크랩한 상태
             }
             
             throw new DaoException("스크랩 저장 실패", e);
         }
     }
 
-    /** 스크랩 취소 */
+    //스크랩 취소
     @Override
     public void delete(long userId, long recordId) {
         String sql = "DELETE FROM scraps WHERE user_id = ? AND record_id = ?";
@@ -56,7 +50,7 @@ public class ScrapDao implements ScrapRepository {
         }
     }
 
-    /** 이 회원이 이 기록을 스크랩했는지 */
+    //이 회원이 이 기록을 스크랩했는지
     @Override
     public boolean exists(long userId, long recordId) {
         String sql = "SELECT 1 FROM scraps WHERE user_id = ? AND record_id = ?";
@@ -74,7 +68,7 @@ public class ScrapDao implements ScrapRepository {
         }
     }
 
-    /** 이 회원이 스크랩한 목록 (마이페이지용). 최근에 스크랩한 것이 위로 */
+    //이 회원이 스크랩한 목록 (마이페이지용)
     @Override
     public List<Scrap> findByUserId(long userId) {
         String sql = "SELECT user_id, record_id, created_at FROM scraps WHERE user_id = ? ORDER BY created_at DESC, record_id DESC";
@@ -97,7 +91,7 @@ public class ScrapDao implements ScrapRepository {
         }
     }
 
-    /** 기록에 걸린 스크랩 전부 삭제 */
+    //기록에 걸린 스크랩 전부 삭제
     @Override
     public void deleteByRecordId(long recordId) {
         String sql = "DELETE FROM scraps WHERE record_id = ?";

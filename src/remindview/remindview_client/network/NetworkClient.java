@@ -8,7 +8,7 @@ import java.net.Socket;
 import remindview.remindview_common.protocol.Request;
 import remindview.remindview_common.protocol.Response;
 
-//서버와 소켓으로 연결하고 요청을 보내 응답을 받는 클래스
+//서버와 소켓으로 연결해 Request를 보내고 Response를 받는 클래스. 프로그램에서 하나만 쓴다
 public class NetworkClient implements AutoCloseable {
 
     private final Socket socket;

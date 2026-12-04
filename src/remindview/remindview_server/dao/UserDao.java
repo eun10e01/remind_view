@@ -10,17 +10,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/**
- * UserRepository의 JDBC 구현. users 테이블에 SQL을 실행한다.
- * 메소드를 부를 때마다 Connection을 새로 열고 닫는다 (멀티스레드에서 안전).
- *
- * User의 password 값은 가공 없이 password_hash 컬럼에 그대로 저장/조회한다.
- * (비밀번호를 해시로 바꾸는 일은 서비스에서 한다.)
- */
+//users 테이블 JDBC 구현. 비밀번호 해시 변환은 서비스에서 한다
 public class UserDao implements UserRepository {
     private static final String SELECT_COLUMNS = "SELECT user_id, login_id, password_hash, nickname FROM users ";
 
-    /** 회원 저장. user_id, created_at은 DB가 채운다. 로그인 아이디/닉네임이 중복이면 DaoException */
+    //회원 저장
     @Override
     public void storeUser(User user) {
         String sql = "INSERT INTO users (login_id, password_hash, nickname) VALUES (?, ?, ?)";
@@ -36,7 +30,7 @@ public class UserDao implements UserRepository {
         }
     }
 
-    /** 로그인 아이디로 회원 찾기. 없으면 null */
+    //로그인 아이디로 회원 찾기
     @Override
     public User findById(String loginId) {
         String sql = SELECT_COLUMNS + "WHERE login_id = ?";
@@ -53,7 +47,7 @@ public class UserDao implements UserRepository {
         }
     }
 
-    /** 회원 번호로 회원 찾기. 없으면 null */
+    //회원 번호로 회원 찾기
     @Override
     public User findByUserId(long userId) {
         String sql = SELECT_COLUMNS + "WHERE user_id = ?";
@@ -70,7 +64,7 @@ public class UserDao implements UserRepository {
         }
     }
 
-    /** 이미 쓰고 있는 로그인 아이디인지 */
+    //이미 쓰고 있는 로그인 아이디인지
     @Override
     public Boolean existsByLoginId(String loginId) {
         String sql = "SELECT 1 FROM users WHERE login_id = ?";

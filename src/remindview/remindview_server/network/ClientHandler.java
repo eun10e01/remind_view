@@ -11,8 +11,7 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.net.SocketException;
 
-//클라이언트 1명의 연결을 담당하는 클래스
-//클라이언트의 요청을 받아 RequestRouter에 전달
+//클라이언트 1명을 전담하는 스레드. 요청 받기 → RequestRouter 처리 → 응답 보내기를 반복한다
 public class ClientHandler implements Runnable {
     private final Socket socket;
     private final RequestRouter router;

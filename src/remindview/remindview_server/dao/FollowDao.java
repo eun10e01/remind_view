@@ -12,13 +12,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * FollowRepository의 JDBC 구현. follows 테이블에 SQL을 실행한다.
- * (follower_id, following_id)가 기본키라서 같은 팔로우를 두 번 저장할 수 없고,
- * 자기 자신을 팔로우하는 것은 DB의 CHECK 제약으로 막혀 DaoException이 난다.
- */
+//follows 테이블 JDBC 구현. 중복 팔로우와 자기 자신 팔로우(CHECK)는 DB가 막는다
 public class FollowDao implements FollowRepository {
-    /** 팔로우하기. 이미 팔로우 중이면 오류 없이 그대로 둔다. */
+    //팔로우하기
     @Override
     public void following(Follow follow) {
         String sql = "INSERT INTO follows (follower_id, following_id) VALUES (?, ?)";
@@ -30,14 +26,14 @@ public class FollowDao implements FollowRepository {
         }
         catch (SQLException e) {
             if (DaoException.isDuplicate(e)) {
-                return; // 이미 팔로우한 상태
+                return; //이미 팔로우한 상태
             }
             
             throw new DaoException("팔로우 실패", e);
         }
     }
 
-    /** 언팔로우하기 */
+    //언팔로우하기
     @Override
     public void unfollowing(Follow follow) {
         String sql = "DELETE FROM follows WHERE follower_id = ? AND following_id = ?";
@@ -52,7 +48,7 @@ public class FollowDao implements FollowRepository {
         }
     }
 
-    /** 나를 팔로우하는 사람들 (최근에 팔로우한 사람이 위로) */
+    //나를 팔로우하는 사람들 (최근에 팔로우한 사람이 위로)
     @Override
     public List<Follow> findFollowers(long followingId) {
         String sql = "SELECT follower_id, following_id FROM follows WHERE following_id = ? ORDER BY created_at DESC, follower_id DESC";
@@ -60,7 +56,7 @@ public class FollowDao implements FollowRepository {
         return queryList(sql, followingId, "팔로워 조회 실패");
     }
 
-    /** 내가 팔로우하는 사람들 (최근에 팔로우한 사람이 위로) */
+    //내가 팔로우하는 사람들 (최근에 팔로우한 사람이 위로)
     @Override
     public List<Follow> findFollowing(long followerId) {
         String sql = "SELECT follower_id, following_id FROM follows WHERE follower_id = ? ORDER BY created_at DESC, following_id DESC";
@@ -68,7 +64,7 @@ public class FollowDao implements FollowRepository {
         return queryList(sql, followerId, "팔로잉 조회 실패");
     }
 
-    /** followerId가 followingId를 팔로우 중인지 */
+    //followerId가 followingId를 팔로우 중인지
     @Override
     public boolean exists(long followerId, long followingId) {
         String sql = "SELECT 1 FROM follows WHERE follower_id = ? AND following_id = ?";

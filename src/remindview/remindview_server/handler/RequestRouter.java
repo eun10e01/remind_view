@@ -19,12 +19,8 @@ import remindview.remindview_server.service.UserService;
 import remindview.remindview_server.util.DaoException;
 import remindview.remindview_server.util.ServiceException;
 
-/*
-요청의 command를 보고 알맞은 처리로 넘겨 주는 분배기.
-모든 ClientHandler 스레드가 하나를 같이 쓰므로, 상태를 필드에 저장하지 않는다.(아래 서비스 필드는 한 번 만들어 두고 읽기만 하는 객체들이다.)
-명령 이름과 보내는 값(params)은 Command.java 설명을 참고한다.
-기능을 추가할 때는 Command에 이름을 추가하고, 아래 switch에 case를 한 줄 추가하면 된다.
- */
+//요청의 command를 보고 알맞은 Service로 넘겨 주는 분배기. 상태를 필드에 저장하지 않는다
+//기능을 추가할 때는 Command에 이름을 넣고 아래 switch에 case를 추가한다
 public class RequestRouter {
     private final UserService userService;
     private final RecordService recordService;
@@ -144,7 +140,7 @@ public class RequestRouter {
                 case Command.IS_SCRAPPED:
                     return Response.ok(scrapService.isScrapped(getLong(request, "userId"), getLong(request, "recordId")));
                 case Command.GET_SCRAPPED_RECORDS:
-                    return Response.ok(new ArrayList<>(scrapService.getScrappedRecord(getLong(request, "userId"))));                //팔로우
+                    return Response.ok(new ArrayList<>(scrapService.getScrappedRecord(getLong(request, "userId")))); //팔로우
                 case Command.SEARCH_PROFILE: {
                     User found = followService.searchProfile(request.getString("loginId"));
                     //비밀번호는 클라이언트에 보내지 않는다
@@ -219,7 +215,7 @@ public class RequestRouter {
         }
     }
 
-    //요청 값을 long으로 꺼낸다. 없거나 숫자가 아니면 ServiceException
+    //요청 값을 long으로 꺼낸다
     private static long getLong(Request request, String key) {
         Object value = request.get(key);
         
@@ -234,7 +230,7 @@ public class RequestRouter {
         }
     }
 
-    //요청 값을 boolean으로 꺼낸다. 없거나 true/false가 아니면 ServiceException
+    //요청 값을 boolean으로 꺼낸다
     private static boolean getBoolean(Request request, String key) {
         Object value = request.get(key);
         

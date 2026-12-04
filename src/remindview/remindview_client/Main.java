@@ -46,7 +46,7 @@ public class Main {
             @Override
             public void run() {
                 try {
-                    final NetworkClient client =new NetworkClient("127.0.0.1", 9999);
+                    final NetworkClient client =new NetworkClient("10.240.119.200", 50023);
 
                     // 창 생성과 버튼 연결은 Swing 화면 스레드에서 실행(연결 성공)
                     SwingUtilities.invokeLater(new Runnable() {

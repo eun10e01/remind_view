@@ -73,11 +73,5 @@
 | **김은채** | 메인 기능·로직·QA | 기록·댓글·좋아요·스크랩 관련 로직(domain, repository, service), 권한 및 예외 상황 검토, 기능 테스트 |
 | **김서현** | 부가 기능·로직 | 회원가입·로그인, 팔로우·알림 관련 로직(domain, repository, service) |
 
-## 시연 영상 및 개발 기록
-
-### 시연 영상
-
-- **[프로젝트 시연 영상 — 링크 추가 예정](#)**
-
 
 **UI 와이어프레임:** [Figma에서 보기](https://www.figma.com/design/OHbfrea549FWLc5KFj2VHS/%EB%A6%AC%EB%A7%88%EC%9D%B8%EB%93%9C%EB%B7%B0-%EC%99%80%EC%9D%B4%EC%96%B4%ED%94%84%EB%A0%88%EC%9E%84?node-id=0-1&p=f&t=KvlBGLxnIBamw7T4-0)
